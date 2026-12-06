@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07130f" />
   <meta name="description" content="Clubes, resultados, próximos partidos y estadísticas en tiempo real de la Liga Profesional Argentina." />
-  <title>DataFut - Estadisticas en tiempo real</title>
+  <title>elDataFut - Estadisticas en tiempo real</title>
   <style>
     :root {
       color-scheme: light;
@@ -51,7 +51,6 @@
     .clock-list { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 52px; overflow: hidden; white-space: nowrap; }
     .clock { display: flex; align-items: center; gap: 12px; color: #dce8e0; font-size: 18px; animation: clock-arrive .55s ease both; }
     .clock time { color: #7de8b0; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 800; }
-    .clock-index { color: #9ab0a2; font-size: 13px; font-variant-numeric: tabular-nums; }
     @keyframes clock-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
     .header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); }
     .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -75,6 +74,9 @@
     .weekly-event span { display: block; margin-top: 5px; color: #a9c5b3; font-size: 13px; }
     .live-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; color: #a8c0b0; font-size: 12px; }
     .live-meta a { color: #84e2b2; }
+    .retry-live { padding: 7px 11px; border: 1px solid #6fc69a; border-radius: 10px; background: #153528; color: #d7ffe8; font: inherit; font-weight: 750; cursor: pointer; }
+    .retry-live:hover, .retry-live:focus-visible { background: #20523a; outline: 2px solid #84e2b2; outline-offset: 2px; }
+    .retry-live:disabled { opacity: .7; cursor: wait; }
     .search-panel { margin-top: 20px; padding: clamp(20px, 4vw, 38px); }
     .search-heading { margin: 0; font-size: clamp(27px, 3.85vw, 38px); letter-spacing: -.04em; }
     .intro { max-width: 750px; margin: 9px 0 22px; color: var(--muted); line-height: 1.65; }
@@ -136,11 +138,9 @@
     .bookmaker:first-of-type { border-top: 0; padding-top: 0; }
     .bookmaker strong { display: block; font-size: 13px; }
     .bookmaker span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
-    .source-note { margin-top: 18px; padding: 13px 15px; border-radius: 13px; background: var(--green-soft); color: var(--muted); font-size: 12px; line-height: 1.65; }
     .weather-loading { color: var(--muted); }
     .weather-temperature { display: block; margin: 4px 0 8px; color: var(--green); font-size: 30px; font-weight: 850; font-variant-numeric: tabular-nums; }
     .weather-detail { color: var(--muted); font-size: 14px; line-height: 1.6; }
-    .source-note strong { color: var(--text); }
     .site-footer { margin-top: auto; padding: 24px 0 30px; border-top: 1px solid var(--line); background: var(--surface); }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .footer-copy, .footer-credit { color: var(--muted); font-size: 14px; font-weight: 550; line-height: 1.6; text-align: center; }
@@ -184,7 +184,6 @@
       .probability-results strong { font-size: 19px; }
       .article strong, .bookmaker strong { font-size: 17px; }
       .article span, .bookmaker span { font-size: 14px; }
-      .source-note { font-size: 16px; }
       .footer-inner { flex-direction: column; gap: 12px; }
       .footer-copy, .footer-credit { font-size: 14px; }
     }
@@ -195,7 +194,7 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="wrap clocks" aria-label="Carrusel automático de horarios en seis ciudades">
+    <div class="wrap clocks" aria-label="Carrusel automático de horarios en ciudades con ligas de fútbol destacadas">
       <span class="pulse" aria-hidden="true"></span>
       <div id="world-clocks-container" class="clock-list" aria-live="polite" aria-atomic="true"></div>
     </div>
@@ -205,7 +204,7 @@
       <a class="brand" href="#" id="home-link">
         <span class="brand-mark" aria-hidden="true">⚽</span>
         <span>
-          <span class="brand-name">DataFut - Estadisticas en tiempo real</span>
+          <span class="brand-name">elDataFut - Estadisticas en tiempo real</span>
         </span>
       </a>
       <button class="theme-btn" id="theme-toggle" type="button" aria-label="Activar modo oscuro" aria-pressed="false" title="Cambiar tema">☾</button>
@@ -221,6 +220,7 @@
       <div class="live-meta">
         <span id="live-status">Conectando con ESPN…</span>
         <span id="updated-at"></span>
+        <button class="retry-live" id="retry-live" type="button" hidden>Reintentar conexión</button>
       </div>
     </section>
 
@@ -250,7 +250,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div class="footer-copy">© 2026 AFA Analytics Pro. Todos los derechos reservados.</div>
+      <div class="footer-copy">© 2026 elDataFut. Todos los derechos reservados.</div>
       <div class="footer-credit">
         <span>Creado con</span>
         <a href="https://gaelcano.vercel.app" target="_blank" rel="noopener noreferrer">
@@ -282,14 +282,16 @@
     (() => {
       'use strict';
 
-      const API_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1';
+      const LOCAL_API_BASE = 'http://127.0.0.1:3000/api/espn';
       const CITIES = [
-        { name: 'Buenos Aires', zone: 'America/Argentina/Buenos_Aires' },
         { name: 'Londres', zone: 'Europe/London' },
+        { name: 'Manchester', zone: 'Europe/London' },
         { name: 'Madrid', zone: 'Europe/Madrid' },
+        { name: 'Barcelona', zone: 'Europe/Madrid' },
         { name: 'Milán', zone: 'Europe/Rome' },
         { name: 'Múnich', zone: 'Europe/Berlin' },
-        { name: 'París', zone: 'Europe/Paris' }
+        { name: 'París', zone: 'Europe/Paris' },
+        { name: 'Buenos Aires', zone: 'America/Argentina/Buenos_Aires' }
       ];
       CITIES.forEach((city) => {
         city.formatter = new Intl.DateTimeFormat('es-AR', {
@@ -345,36 +347,56 @@
       function friendlyError(error) {
         const message = String(error?.message || error || '');
         if (/networkerror|failed to fetch|network request failed|load failed/i.test(message)) {
-          return 'No se pudo conectar con ESPN. Revisa tu conexión e intenta nuevamente.';
+          if (window.location.protocol === 'file:') {
+            return 'No se pudo conectar con el servidor local. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.';
+          }
+          return 'No se pudo conectar con el proxy de datos. Revisa la conexión e intenta nuevamente.';
         }
         return message || 'Ocurrió un error inesperado al consultar los datos.';
       }
 
+      function isLocalDevelopmentPage() {
+        return ['localhost', '127.0.0.1'].includes(window.location.hostname)
+          && window.location.port !== '3000';
+      }
+
+      async function requestProxy(base, path) {
+        const response = await fetch(`${base}?path=${encodeURIComponent(path)}`);
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(payload.error || `El proxy de datos respondió ${response.status}.`);
+          error.status = response.status;
+          throw error;
+        }
+        return payload;
+      }
+
       async function api(path) {
-        let proxyError = null;
-        if (window.location.protocol !== 'file:') {
+        if (window.location.protocol === 'file:') {
           try {
-            const proxyResponse = await fetch(`/api/espn?path=${encodeURIComponent(path)}`);
-            if (proxyResponse.ok) return proxyResponse.json();
-            if (![404, 405].includes(proxyResponse.status)) {
-              const payload = await proxyResponse.json().catch(() => ({}));
-              throw new Error(payload.error || `El proxy de ESPN respondió ${proxyResponse.status}.`);
-            }
+            return await requestProxy(LOCAL_API_BASE, path);
           } catch (error) {
-            proxyError = error;
+            if (/networkerror|failed to fetch|network request failed|load failed/i.test(String(error?.message || error))) {
+              throw new Error('No se pudo conectar con el servidor local. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.');
+            }
+            throw error;
           }
         }
 
         try {
-          const response = await fetch(`${API_BASE}${path}`);
-          if (!response.ok) throw new Error(`ESPN respondió ${response.status} al consultar ${path}`);
-          return await response.json();
+          return await requestProxy('/api/espn', path);
         } catch (error) {
-          const readable = friendlyError(error);
-          if (proxyError && /networkerror|failed to fetch|network request failed|load failed/i.test(String(proxyError.message || proxyError))) {
-            throw new Error(`${readable} También falló el proxy de Vercel; confirma que el sitio esté desplegado con /api/espn.`);
+          const isMissingLiveServerRoute = [404, 405].includes(error.status);
+          const isLiveServer = isLocalDevelopmentPage();
+          const isNetworkError = /networkerror|failed to fetch|network request failed|load failed/i.test(String(error?.message || error));
+          if (isLiveServer && (isMissingLiveServerRoute || isNetworkError)) {
+            try {
+              return await requestProxy(LOCAL_API_BASE, path);
+            } catch {
+              throw new Error('Go Live no incluye el proxy de datos. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.');
+            }
           }
-          throw new Error(readable);
+          throw error;
         }
       }
 
@@ -383,7 +405,7 @@
           return Promise.resolve(state.news);
         }
         if (!state.newsRequest) {
-          state.newsRequest = api('/news?limit=20')
+          state.newsRequest = api('/news?limit=50&region=ar&lang=es')
             .then((payload) => {
               state.news = payload.articles || payload.headlines || [];
               state.newsLoaded = true;
@@ -422,7 +444,6 @@
           <span class="clock">
             <span>${escapeHtml(city.name)}</span>
             <time>${city.formatter.format(now)}</time>
-            <span class="clock-index">${cityIndex + 1} / ${CITIES.length}</span>
           </span>
         `;
       }
@@ -826,16 +847,54 @@
         }
       }
 
-      function renderTeamNews(club) {
-        const articles = state.news.filter((article) => {
-          const categories = article.categories || [];
-          const hasTeamCategory = categories.some((category) =>
-            category.type === 'team' && String(category.teamId || category.team?.id) === String(club.id)
+      function articleMatchesClub(article, club) {
+        const teamCategories = (article.categories || []).filter((category) => category.type === 'team');
+        if (teamCategories.some((category) =>
+          String(category.teamId || category.team?.id) === String(club.id)
+        )) return true;
+
+        const content = normalize(`${article.headline || ''} ${article.description || ''}`);
+        const aliases = [club.displayName, club.name, club.shortDisplayName]
+          .filter((name) => name && String(name).trim().length > 3)
+          .map(normalize);
+        return aliases.some((alias) => content.includes(alias));
+      }
+
+      function getDistinctTeamNews(clubs) {
+        const seen = new Set();
+        const candidates = state.news.flatMap((article) => {
+          const key = String(article.id || article.links?.web?.href || article.headline || '');
+          if (!key || seen.has(key)) return [];
+          seen.add(key);
+          const matchingTeams = clubs
+            .map((club, index) => articleMatchesClub(article, club) ? index : -1)
+            .filter((index) => index >= 0);
+          return matchingTeams.length ? [{ article, matchingTeams }] : [];
+        }).sort((a, b) => {
+          const dateA = new Date(a.article.published || a.article.lastModified).getTime() || 0;
+          const dateB = new Date(b.article.published || b.article.lastModified).getTime() || 0;
+          return dateB - dateA;
+        });
+        const assigned = clubs.map(() => []);
+
+        candidates.filter((item) => item.matchingTeams.length === 1).forEach(({ article, matchingTeams }) => {
+          const teamIndex = matchingTeams[0];
+          if (assigned[teamIndex].length < 3) assigned[teamIndex].push(article);
+        });
+
+        candidates.filter((item) => item.matchingTeams.length > 1).forEach(({ article, matchingTeams }) => {
+          const available = matchingTeams.filter((index) => assigned[index].length < 3);
+          if (!available.length) return;
+          const teamIndex = available.reduce((least, index) =>
+            assigned[index].length < assigned[least].length ? index : least
           );
-          const headline = normalize(article.headline || '');
-          const hasClubHeadline = headline.includes(normalize(club.displayName));
-          return hasTeamCategory || hasClubHeadline;
-        }).slice(0, 3);
+          assigned[teamIndex].push(article);
+        });
+
+        return assigned;
+      }
+
+      function renderTeamNews(club, articles) {
         if (!articles.length) {
           return `<p>${state.newsError
             ? `No se pudieron consultar noticias de ${escapeHtml(club.displayName)}: ${escapeHtml(friendlyError(state.newsError))}`
@@ -844,10 +903,11 @@
         return articles.map((article) => {
           const link = safeUrl(article.links?.web?.href);
           const title = escapeHtml(article.headline || 'Noticia del club');
-          const date = escapeHtml(formatDate(article.published || article.lastModified, false, true));
+          const date = escapeHtml(formatDate(article.published || article.lastModified, true, true));
+          const source = escapeHtml(article.byline || 'ESPN');
           return link
-            ? `<a class="article" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${date} · ESPN</span></a>`
-            : `<div class="article"><strong>${title}</strong><span>${date} · ESPN</span></div>`;
+            ? `<a class="article" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${date} · ${source}</span></a>`
+            : `<div class="article"><strong>${title}</strong><span>${date} · ${source}</span></div>`;
         }).join('');
       }
 
@@ -939,10 +999,15 @@
           const venue = summary.gameInfo?.venue?.fullName || summary.gameInfo?.venue?.shortName;
           const venueDetails = summary.gameInfo?.venue;
           const score = eventScore(event);
+          const matchClubs = [
+            state.clubs.find((club) => String(club.id) === String(home?.id)) || { id: home?.id, displayName: home?.team?.displayName || 'Local' },
+            state.clubs.find((club) => String(club.id) === String(away?.id)) || { id: away?.id, displayName: away?.team?.displayName || 'Visitante' }
+          ];
+          const [homeNews, awayNews] = getDistinctTeamNews(matchClubs);
           const teamNews = home && away
             ? `<div class="detail-grid">
-                <section class="data-card"><h3>Noticias · ${escapeHtml(home.team?.displayName || 'Local')}</h3>${renderTeamNews(state.clubs.find((club) => String(club.id) === String(home.id)) || { id: home.id, displayName: home.team?.displayName || '' })}</section>
-                <section class="data-card"><h3>Noticias · ${escapeHtml(away.team?.displayName || 'Visitante')}</h3>${renderTeamNews(state.clubs.find((club) => String(club.id) === String(away.id)) || { id: away.id, displayName: away.team?.displayName || '' })}</section>
+                <section class="data-card"><h3>Noticias · ${escapeHtml(matchClubs[0].displayName)}</h3>${renderTeamNews(matchClubs[0], homeNews)}</section>
+                <section class="data-card"><h3>Noticias · ${escapeHtml(matchClubs[1].displayName)}</h3>${renderTeamNews(matchClubs[1], awayNews)}</section>
               </div>`
             : '';
           detail.innerHTML = `
@@ -964,7 +1029,6 @@
                 ${renderProbabilityModels(summary, event, home, away)}
               </div>
               ${teamNews}
-              <div class="source-note"><strong>Fuentes:</strong> cuotas disponibles de ESPN y, si está configurado el backend, hasta diez casas de The Odds API. La clave debe estar guardada como <code>THE_ODDS_API_KEY</code> en Vercel; la cobertura depende de cada encuentro y puede ser menor a diez. El pronóstico horario se consulta a Open-Meteo y puede cambiar. <a href="https://the-odds-api.com/liveapi/guides/v4/" target="_blank" rel="noopener noreferrer">Documentación de The Odds API</a> · <a href="https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/summary?event=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">API de ESPN para este partido</a>.</div>
             </article>
           `;
           if (home && away) loadExternalOdds(event, home, away);
@@ -1081,7 +1145,7 @@
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           return seed / 4294967296;
         };
-        const sampleSizes = [5, 10, 15, 20];
+        const sampleSizes = [5000, 10000, 15000, 20000];
         const monteCarlo = { home: 0, draw: 0, away: 0, over25: 0 };
         const snapshots = {};
         for (let index = 0; index < sampleSizes[sampleSizes.length - 1]; index += 1) {
@@ -1115,7 +1179,7 @@
         const renderSnapshot = (size) => {
           const simulated = snapshots[size];
           return `<div class="simulation-snapshot">
-            <h4>${size} simulaciones</h4>
+            <h4>${size.toLocaleString('es-AR')} simulaciones</h4>
             <p><strong>Poisson exacto:</strong> ${outcomes.map(([label, key]) => `${label} ${percent(poisson[key])}`).join(' · ')}</p>
             <p><strong>Monte Carlo:</strong> ${outcomes.map(([label, key]) => `${label} ${percent(simulated[key])}`).join(' · ')}</p>
           </div>`;
@@ -1125,10 +1189,10 @@
             <h3>Probabilidades orientativas · Poisson y Monte Carlo</h3>
             <div class="probability-summary">
               <div class="probability-average"><h4>Poisson exacto · principal</h4>${renderAverage(poisson)}</div>
-              <div class="probability-average"><h4>Monte Carlo · promedio de 5, 10, 15 y 20</h4>${renderAverage(monteCarloAverage)}</div>
+              <div class="probability-average"><h4>Monte Carlo · promedio de ${sampleSizes.map((size) => size.toLocaleString('es-AR')).join(', ')}</h4>${renderAverage(monteCarloAverage)}</div>
             </div>
             <div class="simulation-snapshots">${sampleSizes.map(renderSnapshot).join('')}</div>
-            <p class="probability-method">El cálculo Poisson es analítico y no cambia al repetirlo; se muestra como referencia para cada tamaño de muestra. Monte Carlo acumula los sorteos hasta 5, 10, 15 y 20. Goles esperados (λ): ${escapeHtml(home.team?.displayName || 'Local')} ${expectedHomeGoals.toFixed(2)} y ${escapeHtml(away.team?.displayName || 'Visitante')} ${expectedAwayGoals.toFixed(2)}. Estimación basada únicamente en goles a favor y en contra de los últimos ${homeResults.length} y ${awayResults.length} resultados publicados por ESPN; no incorpora lesiones ni alineaciones confirmadas. Con muestras tan pequeñas, Monte Carlo puede variar mucho y no es una cuota ni una recomendación de apuesta.</p>
+            <p class="probability-method">El cálculo Poisson es analítico y no cambia al repetirlo; se muestra como referencia para cada tamaño de muestra. Monte Carlo acumula sorteos hasta ${sampleSizes.map((size) => size.toLocaleString('es-AR')).join(', ')}; su promedio resume esos cuatro cortes. Goles esperados (λ): ${escapeHtml(home.team?.displayName || 'Local')} ${expectedHomeGoals.toFixed(2)} y ${escapeHtml(away.team?.displayName || 'Visitante')} ${expectedAwayGoals.toFixed(2)}. Estimación basada únicamente en goles a favor y en contra de los últimos ${homeResults.length} y ${awayResults.length} resultados publicados por ESPN; no incorpora lesiones ni alineaciones confirmadas. Es una proyección orientativa, no una cuota ni una recomendación de apuesta.</p>
           </section>
         `;
       }
@@ -1218,8 +1282,12 @@
           }
         }
         renderWeeklyStory();
-        $('#updated-at').textContent = `Actualizado ${new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date())}`;
-        if (errors.length && errors.every((message) => message.includes('No se pudo conectar con ESPN.'))) {
+        const timeLabel = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+        $('#updated-at').textContent = errors.length ? `Último intento ${timeLabel}` : `Actualizado ${timeLabel}`;
+        $('#retry-live').hidden = errors.length === 0;
+        if (errors.length && window.location.protocol === 'file:') {
+          $('#live-status').textContent = 'Para consultar datos en vivo desde este archivo, inicia `node server.js` en la carpeta del proyecto y reintenta.';
+        } else if (errors.length && errors.every((message) => message.includes('No se pudo conectar con el proxy de datos.'))) {
           const sources = errors.map((message) => message.slice(0, message.indexOf(':'))).join(', ').toLocaleLowerCase('es');
           $('#live-status').textContent = `Datos parciales · Sin conexión con ESPN para ${sources}. Revisa internet y vuelve a intentar.`;
         } else {
@@ -1239,6 +1307,20 @@
           }
         }
       }
+
+      $('#retry-live').addEventListener('click', async () => {
+        const button = $('#retry-live');
+        button.disabled = true;
+        button.textContent = 'Reintentando…';
+        try {
+          await refreshLiveData();
+        } catch (error) {
+          $('#live-status').textContent = `Falló la actualización: ${friendlyError(error)}`;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Reintentar conexión';
+        }
+      });
 
       updateClocks();
       window.setInterval(() => {

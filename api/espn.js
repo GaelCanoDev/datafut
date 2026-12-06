@@ -2,7 +2,7 @@ const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1';
 const ALLOWED_PATHS = [
   /^\/teams\?limit=100$/,
   /^\/scoreboard\?limit=100$/,
-  /^\/news\?limit=20$/,
+  /^\/news\?limit=50&region=ar&lang=es$/,
   /^\/teams\/\d+\/schedule\?season=\d{4}$/,
   /^\/summary\?event=\d+$/
 ];
