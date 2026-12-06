@@ -45,13 +45,18 @@
     a { color: var(--green); }
     .wrap { width: 95%; margin-inline: auto; }
     .topbar { background: #07130f; color: #e9f4ed; border-bottom: 1px solid #20352a; }
-    .clocks { min-height: 56px; display: flex; align-items: center; gap: 14px; overflow: hidden; }
+    .quote-bar { min-height: 70px; display: grid; grid-template-columns: 9px auto minmax(0, 1fr); align-items: center; gap: 0 12px; padding-block: 8px; }
     .pulse { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #4be39a; box-shadow: 0 0 0 0 rgba(75, 227, 154, .7); animation: pulse 1.8s infinite; }
     @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(75, 227, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(75, 227, 154, 0); } }
-    .clock-list { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 52px; overflow: hidden; white-space: nowrap; }
-    .clock { display: flex; align-items: center; gap: 12px; color: #dce8e0; font-size: 18px; animation: clock-arrive .55s ease both; }
-    .clock time { color: #7de8b0; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 800; }
-    @keyframes clock-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .quote-label { color: #7de8b0; font-size: 10px; font-weight: 850; letter-spacing: .13em; line-height: 1.3; white-space: nowrap; }
+    .quote-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
+    .quote-link[href]:hover .quote-text { text-decoration: underline; text-decoration-color: #7de8b0; text-underline-offset: 3px; }
+    .quote-link:focus-visible { outline: 2px solid #7de8b0; outline-offset: 4px; border-radius: 3px; }
+    .quote-main { display: block; min-width: 0; animation: quote-arrive .4s ease both; }
+    .quote-mark { color: #7de8b0; font-size: 20px; font-weight: 800; }
+    .quote-text { color: #f0f7f2; font-size: clamp(14px, 1.35vw, 17px); font-weight: 650; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+    .quote-meta { display: block; margin-top: 3px; color: #a7baad; font-size: 11px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+    @keyframes quote-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); }
     .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
@@ -152,10 +157,12 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     @media (max-width: 680px) {
       .wrap { width: min(100% - 22px, 1120px); }
-      .clocks { min-height: 58px; gap: 10px; }
-      .clock-list { min-height: 54px; }
-      .clock { gap: 9px; font-size: 18px; }
-      .clock time { font-size: 19px; }
+      .quote-bar { grid-template-columns: 9px minmax(0, 1fr); align-items: start; gap: 4px 10px; padding-block: 9px; }
+      .quote-bar > .pulse { grid-column: 1; grid-row: 1; margin-top: 3px; }
+      .quote-label { grid-column: 2; grid-row: 1; }
+      .quote-link { grid-column: 2; grid-row: 2; }
+      .quote-text { font-size: 15px; }
+      .quote-meta { font-size: 12px; }
       .nav { min-height: 64px; }
       .brand-mark { width: 38px; height: 38px; }
       .brand-name { font-size: clamp(16px, 4.5vw, 19px); }
@@ -194,9 +201,13 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="wrap clocks" aria-label="Carrusel automático de horarios en ciudades con ligas de fútbol destacadas">
+    <div class="wrap quote-bar" aria-label="Citas verificadas del fútbol argentino de esta semana">
       <span class="pulse" aria-hidden="true"></span>
-      <div id="world-clocks-container" class="clock-list" aria-live="polite" aria-atomic="true"></div>
+      <span class="quote-label">VOCES DE LA SEMANA</span>
+      <a id="weekly-quote-link" class="quote-link" target="_blank" rel="noopener noreferrer" aria-live="polite" aria-atomic="true" aria-disabled="true">
+        <span class="quote-main"><span class="quote-mark" aria-hidden="true" hidden>“</span><span id="weekly-quote-text" class="quote-text">Buscando citas verificadas de esta semana…</span><span class="quote-mark" aria-hidden="true" hidden>”</span></span>
+        <span id="weekly-quote-meta" class="quote-meta"></span>
+      </a>
     </div>
   </div>
   <header class="header">
@@ -283,25 +294,6 @@
       'use strict';
 
       const LOCAL_API_BASE = 'http://127.0.0.1:3000/api/espn';
-      const CITIES = [
-        { name: 'Londres', zone: 'Europe/London' },
-        { name: 'Manchester', zone: 'Europe/London' },
-        { name: 'Madrid', zone: 'Europe/Madrid' },
-        { name: 'Barcelona', zone: 'Europe/Madrid' },
-        { name: 'Milán', zone: 'Europe/Rome' },
-        { name: 'Múnich', zone: 'Europe/Berlin' },
-        { name: 'París', zone: 'Europe/Paris' },
-        { name: 'Buenos Aires', zone: 'America/Argentina/Buenos_Aires' }
-      ];
-      CITIES.forEach((city) => {
-        city.formatter = new Intl.DateTimeFormat('es-AR', {
-          timeZone: city.zone,
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        });
-      });
-      let cityIndex = 0;
       const state = {
         clubs: [],
         clubsError: null,
@@ -312,6 +304,8 @@
         newsFetchedAt: 0,
         newsError: null,
         newsRequest: null,
+        weeklyQuotes: [],
+        weeklyQuoteIndex: 0,
         matches: new Map(),
         weather: new Map(),
         selectedClub: null,
@@ -398,13 +392,17 @@
           state.newsRequest = api('/news?limit=50&region=ar&lang=es')
             .then((payload) => {
               state.news = payload.articles || payload.headlines || [];
+              state.weeklyQuotes = extractWeeklyQuotes(state.news);
+              state.weeklyQuoteIndex = 0;
               state.newsLoaded = true;
               state.newsFetchedAt = Date.now();
               state.newsError = null;
+              renderWeeklyQuote();
               return state.news;
             })
             .catch((error) => {
               state.newsError = error;
+              renderWeeklyQuote();
               throw error;
             })
             .finally(() => {
@@ -427,15 +425,98 @@
         }).format(date);
       }
 
-      function updateClocks() {
-        const now = new Date();
-        const city = CITIES[cityIndex];
-        $('#world-clocks-container').innerHTML = `
-          <span class="clock">
-            <span>${escapeHtml(city.name)}</span>
-            <time>${city.formatter.format(now)}</time>
-          </span>
-        `;
+      function quoteSpeaker(lead) {
+        const prefix = String(lead || '').trim().split(/[,:;—–]/)[0].trim();
+        if (!prefix || /^(el|la|los|las|un|una)\b/i.test(prefix)) return '';
+        const name = prefix.match(/^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü'-]*(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü'-]*){0,2}/);
+        return name ? name[0].trim() : '';
+      }
+
+      function extractWeeklyQuotes(articles) {
+        const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const candidates = articles
+          .filter((article) => {
+            const published = new Date(article.published || article.lastModified).getTime();
+            return Number.isFinite(published) && published <= Date.now() && published >= cutoff;
+          })
+          .sort((a, b) =>
+            new Date(b.published || b.lastModified).getTime() - new Date(a.published || a.lastModified).getTime()
+          );
+        const seen = new Set();
+        const quotes = [];
+
+        candidates.forEach((article) => {
+          const headline = String(article.headline || '');
+          const description = String(article.description || '');
+          const sources = [headline, String(article.description || '')];
+          for (const sourceText of sources) {
+            const quotePattern = /["“]([^"“”]{18,220})["”]/g;
+            let match;
+            while ((match = quotePattern.exec(sourceText))) {
+              const phrase = match[1].trim();
+              if (phrase.split(/\s+/).length < 4) continue;
+
+              const speaker = quoteSpeaker(sourceText.slice(0, match.index))
+                || quoteSpeaker(headline.split(/[:—–]/)[0])
+                || quoteSpeaker(description);
+              if (!speaker) continue;
+              const headlineLead = headline.split(/["“]/)[0].trim();
+              if (/^(?:el|la|un|una)\s+(?:presidente|dirigente)\b/i.test(headlineLead)) continue;
+              if (/\b(periodista|relator|comentarista|conductor)\b/i.test(description)
+                && normalize(headline).startsWith(normalize(speaker))) continue;
+
+              const key = normalize(`${speaker} ${phrase}`);
+              if (seen.has(key)) continue;
+              const url = safeUrl(article.links?.web?.href || article.links?.api?.self?.href);
+              if (!url) continue;
+
+              seen.add(key);
+              quotes.push({
+                phrase,
+                speaker,
+                article,
+                url,
+                teams: [...new Set((article.categories || [])
+                  .filter((category) => category.type === 'team')
+                  .map((category) => category.description)
+                  .filter(Boolean))].slice(0, 2)
+              });
+              break;
+            }
+            if (quotes.length && quotes[quotes.length - 1].article === article) break;
+          }
+        });
+
+        return quotes.slice(0, 10);
+      }
+
+      function renderWeeklyQuote() {
+        const link = $('#weekly-quote-link');
+        const text = $('#weekly-quote-text');
+        const metadata = $('#weekly-quote-meta');
+        const marks = document.querySelectorAll('.quote-mark');
+        const quote = state.weeklyQuotes[state.weeklyQuoteIndex];
+        if (!quote) {
+          link.removeAttribute('href');
+          link.setAttribute('aria-disabled', 'true');
+          marks.forEach((mark) => { mark.hidden = true; });
+          text.textContent = state.newsError
+            ? 'No se pudieron consultar citas de esta semana.'
+            : 'No hay citas textuales verificables recientes para mostrar.';
+          metadata.textContent = '';
+          return;
+        }
+
+        link.href = quote.url;
+        link.removeAttribute('aria-disabled');
+        marks.forEach((mark) => { mark.hidden = false; });
+        text.textContent = quote.phrase;
+        metadata.textContent = [
+          quote.speaker,
+          quote.teams.join(' · '),
+          formatDate(quote.article.published || quote.article.lastModified, true, true),
+          quote.article.byline || 'ESPN'
+        ].filter(Boolean).join(' · ');
       }
 
       function getTeams(payload) {
@@ -1265,15 +1346,10 @@
             ? '<div class="state-message">Escribí tres letras y elegí un club para consultar sus resultados y próximo partido.</div>'
             : `<div class="state-message">Todavía no se pudieron cargar los clubes. ${escapeHtml(state.clubsError || 'Comprueba la conexión e intenta nuevamente.')}</div>`;
         }
-        const hasUpcoming = state.scoreboard.some((event) =>
-          !isComplete(event) && new Date(event.date).getTime() >= Date.now() - 3 * 60 * 60 * 1000
-        );
-        if (!hasUpcoming || state.newsLoaded) {
-          try {
-            await loadNews();
-          } catch (error) {
-            errors.push(`Noticias: ${friendlyError(error)}`);
-          }
+        try {
+          await loadNews();
+        } catch (error) {
+          errors.push(`Noticias: ${friendlyError(error)}`);
         }
         renderWeeklyStory();
         const timeLabel = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
@@ -1316,11 +1392,13 @@
         }
       });
 
-      updateClocks();
+      renderWeeklyQuote();
       window.setInterval(() => {
-        cityIndex = (cityIndex + 1) % CITIES.length;
-        updateClocks();
-      }, 5000);
+        if (state.weeklyQuotes.length > 1) {
+          state.weeklyQuoteIndex = (state.weeklyQuoteIndex + 1) % state.weeklyQuotes.length;
+          renderWeeklyQuote();
+        }
+      }, 6000);
       refreshLiveData().catch((error) => {
         state.clubsError = friendlyError(error);
         $('#live-status').textContent = `No se pudieron cargar los datos en vivo: ${friendlyError(error)}`;
