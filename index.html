@@ -372,32 +372,22 @@
       }
 
       async function api(path) {
-        if (window.location.protocol === 'file:') {
+        const isLocalFile = window.location.protocol === 'file:';
+        if (isLocalFile || isLocalDevelopmentPage()) {
           try {
             return await requestProxy(LOCAL_API_BASE, path);
           } catch (error) {
             if (/networkerror|failed to fetch|network request failed|load failed/i.test(String(error?.message || error))) {
-              throw new Error('No se pudo conectar con el servidor local. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.');
+              const message = isLocalFile
+                ? 'No se pudo conectar con el servidor local. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.'
+                : 'Go Live no incluye el proxy de datos. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.';
+              throw new Error(message);
             }
             throw error;
           }
         }
 
-        try {
-          return await requestProxy('/api/espn', path);
-        } catch (error) {
-          const isMissingLiveServerRoute = [404, 405].includes(error.status);
-          const isLiveServer = isLocalDevelopmentPage();
-          const isNetworkError = /networkerror|failed to fetch|network request failed|load failed/i.test(String(error?.message || error));
-          if (isLiveServer && (isMissingLiveServerRoute || isNetworkError)) {
-            try {
-              return await requestProxy(LOCAL_API_BASE, path);
-            } catch {
-              throw new Error('Go Live no incluye el proxy de datos. Inicia `node server.js` en la carpeta del proyecto y vuelve a intentar.');
-            }
-          }
-          throw error;
-        }
+        return requestProxy('/api/espn', path);
       }
 
       function loadNews() {
@@ -900,7 +890,7 @@
             ? `No se pudieron consultar noticias de ${escapeHtml(club.displayName)}: ${escapeHtml(friendlyError(state.newsError))}`
             : `ESPN no devolvió noticias recientes identificadas para ${escapeHtml(club.displayName)}.`}</p>`;
         }
-        return articles.map((article) => {
+        const renderedArticles = articles.map((article) => {
           const link = safeUrl(article.links?.web?.href);
           const title = escapeHtml(article.headline || 'Noticia del club');
           const date = escapeHtml(formatDate(article.published || article.lastModified, true, true));
@@ -909,6 +899,10 @@
             ? `<a class="article" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${date} · ${source}</span></a>`
             : `<div class="article"><strong>${title}</strong><span>${date} · ${source}</span></div>`;
         }).join('');
+        const availability = articles.length < 3
+          ? `<p>Se encontraron ${articles.length} de 3 noticias únicas recientes en el feed disponible.</p>`
+          : '';
+        return `${renderedArticles}${availability}`;
       }
 
       function renderLineups(summary, teams) {
