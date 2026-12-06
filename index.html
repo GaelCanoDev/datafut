@@ -888,7 +888,7 @@
           String(category.teamId || category.team?.id) === String(club.id)
         )) return true;
 
-        const content = normalize(`${article.headline || ''} ${article.description || ''}`);
+        const content = normalize(`${article.headline || ''} ${article.description || ''} ${article.links?.web?.href || ''}`);
         const aliases = [club.displayName, club.name, club.shortDisplayName]
           .filter((name) => name && String(name).trim().length > 3)
           .map(normalize);

@@ -147,7 +147,7 @@ function mergeArticles(groups) {
 
   return [...unique.values()]
     .sort((a, b) => new Date(b.published || b.lastModified) - new Date(a.published || a.lastModified))
-    .slice(0, 10);
+    .slice(0, 50);
 }
 
 module.exports = async function handler(req, res) {
