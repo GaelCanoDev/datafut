@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07130f" />
+  <meta name="description" content="Clubes, resultados, próximos partidos y estadísticas en tiempo real de la Liga Profesional Argentina." />
+  <title>DataFut - Estadisticas en tiempo real</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 110%;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --bg: #f3f6f5;
+      --surface: #fff;
+      --surface-soft: #f7faf8;
+      --text: #15231d;
+      --muted: #62726a;
+      --line: #dce5df;
+      --green: #07875b;
+      --green-dark: #056444;
+      --green-soft: #e6f5ee;
+      --shadow: 0 16px 40px rgba(17, 42, 30, .08);
+    }
+    :root.dark {
+      color-scheme: dark;
+      --bg: #08110e;
+      --surface: #101b16;
+      --surface-soft: #14221b;
+      --text: #edf5ef;
+      --muted: #9aaca1;
+      --line: #293a30;
+      --green: #4bd69a;
+      --green-dark: #23ae76;
+      --green-soft: #153528;
+      --shadow: 0 16px 40px rgba(0, 0, 0, .2);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body { display: flex; flex-direction: column; margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--green); }
+    .wrap { width: 95%; margin-inline: auto; }
+    .topbar { background: #07130f; color: #e9f4ed; border-bottom: 1px solid #20352a; }
+    .clocks { min-height: 56px; display: flex; align-items: center; gap: 14px; overflow: hidden; }
+    .pulse { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #4be39a; box-shadow: 0 0 0 0 rgba(75, 227, 154, .7); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(75, 227, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(75, 227, 154, 0); } }
+    .clock-list { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 52px; overflow: hidden; white-space: nowrap; }
+    .clock { display: flex; align-items: center; gap: 12px; color: #dce8e0; font-size: 18px; animation: clock-arrive .55s ease both; }
+    .clock time { color: #7de8b0; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .clock-index { color: #9ab0a2; font-size: 13px; font-variant-numeric: tabular-nums; }
+    @keyframes clock-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(140deg, #0d9c68, #07583f); box-shadow: 0 8px 18px #07875b30; font-size: 22px; }
+    .brand-name { display: block; font-size: 20px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
+    .theme-btn { width: 48px; height: 48px; border: 2px solid #f6c453; border-radius: 15px; background: linear-gradient(145deg, #ffdb70, #ff9f43); color: #392300; box-shadow: 0 0 0 4px #ffbd4a25, 0 8px 20px #de7b3540; cursor: pointer; font-size: 22px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease; }
+    .theme-btn:hover, .theme-btn:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: 0 0 0 6px #ffbd4a35, 0 10px 24px #de7b3555; outline: 2px solid #ffbd4a; outline-offset: 3px; }
+    :root.dark .theme-btn { border-color: #75d7ff; background: linear-gradient(145deg, #2859a8, #142954); color: #f4fbff; box-shadow: 0 0 0 4px #6cc9ff25, 0 8px 20px #2466bc55; }
+    :root.dark .theme-btn:hover, :root.dark .theme-btn:focus-visible { outline-color: #75d7ff; box-shadow: 0 0 0 6px #6cc9ff35, 0 10px 24px #2466bc70; }
+    main { flex: 1; padding-block: 28px 56px; }
+    .panel { border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); transition: transform .22s ease; }
+    .panel:hover { transform: perspective(1400px) rotateX(.15deg) rotateY(-.15deg) translateY(-1px); }
+    .weekly { padding: clamp(20px, 4vw, 34px); border-color: #1b4734; background: radial-gradient(ellipse at 86% 0, #12442e 0, transparent 44%), linear-gradient(120deg, #0a1a13, #10271b); color: #f0fff5; overflow: hidden; }
+    .eyebrow { color: #72dfaa; text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+    .weekly h1 { margin: 8px 0; max-width: 850px; font-size: clamp(27px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -.04em; }
+    .weekly-summary { max-width: 780px; color: #bfd1c5; line-height: 1.6; margin: 0; }
+    .weekly-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 20px; }
+    .weekly-event { border: 1px solid #345342; border-radius: 14px; padding: 12px 14px; background: #ffffff0b; }
+    .weekly-event strong { display: block; font-size: 16px; }
+    .weekly-event span { display: block; margin-top: 5px; color: #a9c5b3; font-size: 13px; }
+    .live-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; color: #a8c0b0; font-size: 12px; }
+    .live-meta a { color: #84e2b2; }
+    .search-panel { margin-top: 20px; padding: clamp(20px, 4vw, 38px); }
+    .search-heading { margin: 0; font-size: clamp(27px, 3.85vw, 38px); letter-spacing: -.04em; }
+    .intro { max-width: 750px; margin: 9px 0 22px; color: var(--muted); line-height: 1.65; }
+    .search-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 750; }
+    .search-box { position: relative; max-width: 700px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-input { width: 100%; min-width: 0; height: 54px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; outline: none; color: var(--text); background: var(--surface-soft); transition: border-color .16s, box-shadow .16s; }
+    .search-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent); }
+    .search-input::placeholder { color: #899a90; }
+    .suggestions { position: absolute; z-index: 4; top: calc(100% + 6px); left: 0; right: 0; max-height: 300px; overflow-y: auto; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .suggestions[hidden] { display: none; }
+    .suggestion { display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; }
+    .suggestion:hover, .suggestion:focus-visible { outline: none; background: var(--green-soft); color: var(--green-dark); }
+    .hint { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 25px 0 12px; }
+    .section-heading h2 { margin: 0; font-size: 19px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .fixtures { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .fixture { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); text-align: left; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .fixture:hover, .fixture:focus-visible { transform: perspective(800px) rotateX(1deg) rotateY(-1deg) translateY(-2px); border-color: var(--green); box-shadow: 0 12px 24px #08764a19; outline: none; }
+    .fixture-label { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .fixture-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 9px; margin: 12px 0; font-size: 16px; font-weight: 750; }
+    .fixture-score span:last-child { text-align: right; }
+    .score { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fixture-time { color: var(--muted); font-size: 13px; }
+    .state-message { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .detail { margin-top: 20px; }
+    .detail:empty { display: none; }
+    .detail-card { padding: clamp(18px, 4vw, 32px); }
+    .detail-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .detail-title { margin: 7px 0; font-size: clamp(25px, 4.4vw, 38px); letter-spacing: -.04em; }
+    .detail-info { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .detail-score { align-self: center; font-size: clamp(28px, 5.5vw, 46px); font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .data-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); }
+    .data-card h3 { margin: 0 0 12px; font-size: 16px; }
+    .data-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .stat-list { display: grid; gap: 8px; }
+    .stat-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .stat-row span:last-child { font-weight: 750; font-variant-numeric: tabular-nums; }
+    .probability-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+    .probability-results div { padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); font-size: 13px; }
+    .probability-results strong { display: block; margin-bottom: 4px; color: var(--green); font-size: 18px; }
+    .probability-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .probability-average { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .probability-average h4 { margin: 0 0 8px; font-size: 14px; }
+    .probability-average div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .probability-average strong { color: var(--green); font-size: 18px; font-variant-numeric: tabular-nums; }
+    .simulation-snapshots { display: grid; gap: 8px; margin-top: 12px; }
+    .simulation-snapshot { padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+    .simulation-snapshot h4 { margin: 0 0 5px; font-size: 14px; }
+    .simulation-snapshot p { margin: 3px 0 !important; }
+    .probability-method { margin-top: 9px !important; }
+    .article { display: block; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
+    .article:first-of-type { border-top: 0; padding-top: 0; }
+    .article strong { display: block; color: var(--text); font-size: 13px; line-height: 1.45; }
+    .article span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .bookmaker { padding: 10px 0; border-top: 1px solid var(--line); }
+    .bookmaker:first-of-type { border-top: 0; padding-top: 0; }
+    .bookmaker strong { display: block; font-size: 13px; }
+    .bookmaker span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .source-note { margin-top: 18px; padding: 13px 15px; border-radius: 13px; background: var(--green-soft); color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .weather-loading { color: var(--muted); }
+    .weather-temperature { display: block; margin: 4px 0 8px; color: var(--green); font-size: 30px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .weather-detail { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .source-note strong { color: var(--text); }
+    .site-footer { margin-top: auto; padding: 24px 0 30px; border-top: 1px solid var(--line); background: var(--surface); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .footer-copy, .footer-credit { color: var(--muted); font-size: 14px; font-weight: 550; line-height: 1.6; text-align: center; }
+    .footer-credit a { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-weight: 800; text-decoration: underline; text-decoration-color: #07875b66; text-underline-offset: 4px; }
+    .footer-social { display: flex; align-items: center; gap: 10px; }
+    .footer-social a { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--text); transition: color .18s, transform .18s; }
+    .footer-social a:hover { color: var(--green); transform: translateY(-2px); }
+    .footer-social svg, .footer-credit svg { width: 20px; height: 20px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 22px, 1120px); }
+      .clocks { min-height: 58px; gap: 10px; }
+      .clock-list { min-height: 54px; }
+      .clock { gap: 9px; font-size: 18px; }
+      .clock time { font-size: 19px; }
+      .nav { min-height: 64px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-name { font-size: clamp(16px, 4.5vw, 19px); }
+      main { padding-top: 16px; }
+      .weekly, .search-panel { border-radius: 18px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .weekly-summary, .intro { font-size: 18px; }
+      .eyebrow { font-size: 13px; }
+      .weekly-event strong { font-size: 18px; }
+      .weekly-event span, .live-meta { font-size: 14px; }
+      .search-label { font-size: 17px; }
+      .hint { font-size: 16px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .section-heading h2 { font-size: 21px; }
+      .section-heading p { font-size: 16px; }
+      .fixture-label { font-size: 13px; }
+      .fixture-score { font-size: 18px; }
+      .fixture-time { font-size: 16px; }
+      .state-message { font-size: 17px; }
+      .detail-info { font-size: 17px; }
+      .data-card h3 { font-size: 19px; }
+      .data-card p, .stat-row { font-size: 16px; }
+      .probability-results { grid-template-columns: 1fr; }
+      .probability-summary { grid-template-columns: 1fr; }
+      .probability-results div { font-size: 16px; }
+      .probability-results strong { font-size: 19px; }
+      .article strong, .bookmaker strong { font-size: 17px; }
+      .article span, .bookmaker span { font-size: 14px; }
+      .source-note { font-size: 16px; }
+      .footer-inner { flex-direction: column; gap: 12px; }
+      .footer-copy, .footer-credit { font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap clocks" aria-label="Carrusel automático de horarios en seis ciudades">
+      <span class="pulse" aria-hidden="true"></span>
+      <div id="world-clocks-container" class="clock-list" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+  <header class="header">
+    <nav class="wrap nav" aria-label="Navegación principal">
+      <a class="brand" href="#" id="home-link">
+        <span class="brand-mark" aria-hidden="true">⚽</span>
+        <span>
+          <span class="brand-name">DataFut - Estadisticas en tiempo real</span>
+        </span>
+      </a>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="Activar modo oscuro" aria-pressed="false" title="Cambiar tema">☾</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="panel weekly" aria-live="polite" aria-labelledby="weekly-title">
+      <span class="eyebrow">Agenda y noticia principal · Liga Profesional</span>
+      <h1 id="weekly-title">Buscando la información destacada de la semana…</h1>
+      <p class="weekly-summary" id="weekly-summary">Consultando calendario y noticias actuales. La información se muestra únicamente cuando la fuente la confirma.</p>
+      <div class="weekly-events" id="weekly-events"></div>
+      <div class="live-meta">
+        <span id="live-status">Conectando con ESPN…</span>
+        <span id="updated-at"></span>
+      </div>
+    </section>
+
+    <section class="panel search-panel" aria-labelledby="search-heading">
+      <h2 class="search-heading" id="search-heading">Seguimiento de clubes argentinos</h2>
+      <p class="intro">Escribí al menos tres letras para encontrar un club de Primera. Al seleccionarlo, consultamos sus dos resultados más recientes y el próximo partido publicado.</p>
+      <label class="search-label" for="club-search">Buscar club</label>
+      <div class="search-box">
+        <div class="search-row">
+          <input class="search-input" id="club-search" type="search" autocomplete="off" spellcheck="false" placeholder="Ej.: Boca, River, Racing…" aria-autocomplete="list" aria-controls="club-suggestions" />
+        </div>
+        <div class="suggestions" id="club-suggestions" role="listbox" hidden></div>
+      </div>
+      <p class="hint" id="search-hint">Los clubes se cargan desde la temporada vigente; la lista se ordena alfabéticamente.</p>
+
+      <div class="section-heading">
+        <h2 id="fixtures-heading">Partidos del club</h2>
+        <p id="fixtures-caption">Elegí un club para consultar el calendario.</p>
+      </div>
+      <div class="fixtures" id="fixtures-grid" aria-live="polite">
+        <div class="state-message">Cargando clubes y partidos actuales…</div>
+      </div>
+    </section>
+
+    <section class="detail" id="match-detail" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-copy">© 2026 AFA Analytics Pro. Todos los derechos reservados.</div>
+      <div class="footer-credit">
+        <span>Creado con</span>
+        <a href="https://gaelcano.vercel.app" target="_blank" rel="noopener noreferrer">
+          <span>GaelCanoTech</span>
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-label="Café">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"></path>
+            <line x1="6" y1="1" x2="6" y2="4" stroke-linecap="round"></line>
+            <line x1="10" y1="1" x2="10" y2="4" stroke-linecap="round"></line>
+            <line x1="14" y1="1" x2="14" y2="4" stroke-linecap="round"></line>
+          </svg>
+        </a>
+      </div>
+      <div class="footer-social">
+        <a href="https://github.com/gaelcanodev" target="_blank" rel="noopener noreferrer" aria-label="Perfil de GitHub de GaelCanoTech" title="GitHub (@gaelcanodev)">
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+          </svg>
+        </a>
+        <a href="https://linkedin.com/in/gaelcano" target="_blank" rel="noopener noreferrer" aria-label="Perfil de LinkedIn de GaelCanoTech" title="LinkedIn (gaelcano)">
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const API_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1';
+      const CITIES = [
+        { name: 'Buenos Aires', zone: 'America/Argentina/Buenos_Aires' },
+        { name: 'Londres', zone: 'Europe/London' },
+        { name: 'Madrid', zone: 'Europe/Madrid' },
+        { name: 'Milán', zone: 'Europe/Rome' },
+        { name: 'Múnich', zone: 'Europe/Berlin' },
+        { name: 'París', zone: 'Europe/Paris' }
+      ];
+      CITIES.forEach((city) => {
+        city.formatter = new Intl.DateTimeFormat('es-AR', {
+          timeZone: city.zone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      });
+      let cityIndex = 0;
+      const state = {
+        clubs: [],
+        clubsError: null,
+        seasonYear: new Date().getFullYear(),
+        scoreboard: [],
+        news: [],
+        newsLoaded: false,
+        newsFetchedAt: 0,
+        newsError: null,
+        newsRequest: null,
+        matches: new Map(),
+        weather: new Map(),
+        selectedClub: null,
+        activeSuggestion: -1,
+        requestVersion: 0,
+        selectedMatchId: null
+      };
+      const $ = (selector) => document.querySelector(selector);
+      const input = $('#club-search');
+      const suggestionBox = $('#club-suggestions');
+      const fixturesGrid = $('#fixtures-grid');
+      const detail = $('#match-detail');
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+      }
+
+      function normalize(value) {
+        return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+      }
+
+      function safeUrl(value) {
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'https:' ? parsed.href : '';
+        } catch {
+          return '';
+        }
+      }
+
+      function friendlyError(error) {
+        const message = String(error?.message || error || '');
+        if (/networkerror|failed to fetch|network request failed|load failed/i.test(message)) {
+          return 'No se pudo conectar con ESPN. Revisa tu conexión e intenta nuevamente.';
+        }
+        return message || 'Ocurrió un error inesperado al consultar los datos.';
+      }
+
+      async function api(path) {
+        let proxyError = null;
+        if (window.location.protocol !== 'file:') {
+          try {
+            const proxyResponse = await fetch(`/api/espn?path=${encodeURIComponent(path)}`);
+            if (proxyResponse.ok) return proxyResponse.json();
+            if (![404, 405].includes(proxyResponse.status)) {
+              const payload = await proxyResponse.json().catch(() => ({}));
+              throw new Error(payload.error || `El proxy de ESPN respondió ${proxyResponse.status}.`);
+            }
+          } catch (error) {
+            proxyError = error;
+          }
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}${path}`);
+          if (!response.ok) throw new Error(`ESPN respondió ${response.status} al consultar ${path}`);
+          return await response.json();
+        } catch (error) {
+          const readable = friendlyError(error);
+          if (proxyError && /networkerror|failed to fetch|network request failed|load failed/i.test(String(proxyError.message || proxyError))) {
+            throw new Error(`${readable} También falló el proxy de Vercel; confirma que el sitio esté desplegado con /api/espn.`);
+          }
+          throw new Error(readable);
+        }
+      }
+
+      function loadNews() {
+        if (state.newsLoaded && Date.now() - state.newsFetchedAt < 5 * 60 * 1000) {
+          return Promise.resolve(state.news);
+        }
+        if (!state.newsRequest) {
+          state.newsRequest = api('/news?limit=20')
+            .then((payload) => {
+              state.news = payload.articles || payload.headlines || [];
+              state.newsLoaded = true;
+              state.newsFetchedAt = Date.now();
+              state.newsError = null;
+              return state.news;
+            })
+            .catch((error) => {
+              state.newsError = error;
+              throw error;
+            })
+            .finally(() => {
+              state.newsRequest = null;
+            });
+        }
+        return state.newsRequest;
+      }
+
+      function formatDate(value, includeTime = true, includeYear = false) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'Horario no publicado';
+        return new Intl.DateTimeFormat('es-AR', {
+          timeZone: 'America/Argentina/Buenos_Aires',
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          ...(includeYear ? { year: 'numeric' } : {}),
+          ...(includeTime ? { hour: '2-digit', minute: '2-digit', hour12: false } : {})
+        }).format(date);
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const city = CITIES[cityIndex];
+        $('#world-clocks-container').innerHTML = `
+          <span class="clock">
+            <span>${escapeHtml(city.name)}</span>
+            <time>${city.formatter.format(now)}</time>
+            <span class="clock-index">${cityIndex + 1} / ${CITIES.length}</span>
+          </span>
+        `;
+      }
+
+      function getTeams(payload) {
+        const leagues = payload.sports?.flatMap((sport) => sport.leagues || []) || [];
+        const league = leagues.find((item) => item.slug === 'arg.1') || leagues[0];
+        state.seasonYear = league?.season?.year || state.seasonYear;
+        return (league?.teams || [])
+          .map((item) => item.team || item)
+          .filter((team) => team?.id && team.displayName && team.isActive !== false && !team.isAllStar)
+          .sort((a, b) => a.displayName.localeCompare(b.displayName, 'es', { sensitivity: 'base' }));
+      }
+
+      function getEventState(event) {
+        return event.status?.type?.state || event.competitions?.[0]?.status?.type?.state || 'pre';
+      }
+
+      function isComplete(event) {
+        return event.status?.type?.completed === true ||
+          event.competitions?.[0]?.status?.type?.completed === true ||
+          getEventState(event) === 'post';
+      }
+
+      function competitors(event) {
+        return event.competitions?.[0]?.competitors || [];
+      }
+
+      function teamInEvent(event, teamId) {
+        return competitors(event).some((item) => String(item.id || item.team?.id) === String(teamId));
+      }
+
+      function eventStage(event) {
+        const slug = normalize(event.season?.slug || event.season?.type?.name || '');
+        if (slug.includes('semi')) return 'Semifinales';
+        if (slug.includes('final')) return 'Final';
+        if (slug.includes('quarter')) return 'Cuartos de final';
+        if (slug.includes('playoff')) return 'Playoffs';
+        return event.season?.type?.name || 'Liga Profesional';
+      }
+
+      function describeEvent(event) {
+        const teams = competitors(event);
+        const home = teams.find((team) => team.homeAway === 'home') || teams[0];
+        const away = teams.find((team) => team.homeAway === 'away') || teams[1];
+        if (!home || !away) return escapeHtml(event.name || 'Partido');
+        return `${escapeHtml(home.team?.displayName || home.team?.name || 'Local')} vs ${escapeHtml(away.team?.displayName || away.team?.name || 'Visitante')}`;
+      }
+
+      function renderWeeklyStory() {
+        const now = Date.now();
+        const upcoming = state.scoreboard
+          .filter((event) => !isComplete(event) && new Date(event.date).getTime() >= now - 3 * 60 * 60 * 1000)
+          .sort((a, b) => new Date(a.date) - new Date(b.date))
+          .slice(0, 3);
+        const withinWeek = upcoming.filter((event) => new Date(event.date).getTime() <= now + 7 * 24 * 60 * 60 * 1000);
+        const storyEvents = withinWeek.length ? withinWeek : upcoming;
+        const headline = $('#weekly-title');
+        const summary = $('#weekly-summary');
+        const cards = $('#weekly-events');
+
+        if (storyEvents.length) {
+          const stage = eventStage(storyEvents[0]);
+          const hasSemifinals = storyEvents.some((event) => eventStage(event) === 'Semifinales');
+          const subject = hasSemifinals ? 'Semifinales del Clausura' : `Agenda · ${stage}`;
+          headline.textContent = `${subject}: ${storyEvents.length} ${storyEvents.length === 1 ? 'partido confirmado' : 'partidos confirmados'}`;
+          summary.textContent = `La programación publicada por ESPN pone estos cruces de la Liga Profesional en primer plano. Horarios expresados en Argentina; consultá nuevamente porque la agenda puede cambiar.`;
+          cards.innerHTML = storyEvents.map((event) => `
+            <div class="weekly-event">
+              <strong>${describeEvent(event)}</strong>
+              <span>${escapeHtml(formatDate(event.date))} · Horario de Argentina</span>
+            </div>
+          `).join('');
+          return;
+        }
+
+        const article = state.news[0];
+        if (article) {
+          headline.textContent = article.headline || 'Última noticia de la Liga Profesional';
+          summary.textContent = article.description || 'La fuente publicó una noticia reciente; abrí el enlace para consultar el contenido completo.';
+          const link = safeUrl(article.links?.web?.href || article.links?.api?.self?.href);
+          cards.innerHTML = link ? `<div class="weekly-event"><strong><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(article.headline || 'Leer noticia')}</a></strong><span>${escapeHtml(formatDate(article.published || article.lastModified))} · ESPN</span></div>` : '';
+          return;
+        }
+
+        headline.textContent = state.newsError
+          ? 'No se pudo consultar la noticia principal'
+          : 'Sin agenda o noticia reciente disponible';
+        summary.textContent = state.newsError
+          ? `La consulta de noticias falló: ${friendlyError(state.newsError)}`
+          : 'ESPN no devolvió partidos próximos ni noticias para mostrar en este momento.';
+        cards.replaceChildren();
+      }
+
+      function renderSuggestions(query) {
+        const value = query.trim();
+        state.activeSuggestion = -1;
+        if (value.length < 3) {
+          suggestionBox.hidden = true;
+          suggestionBox.replaceChildren();
+          suggestionBox._matches = [];
+          suggestionBox.setAttribute('role', 'listbox');
+          $('#search-hint').textContent = state.clubs.length
+            ? 'Escribí tres letras para ver sugerencias de clubes de Primera.'
+            : state.clubsError
+              ? 'No se pudo cargar la lista de clubes. Revisa la conexión e intenta nuevamente.'
+              : 'Cargando la lista actual de clubes…';
+          return;
+        }
+
+        if (!state.clubs.length) {
+          suggestionBox.setAttribute('role', 'status');
+          suggestionBox._matches = [];
+          suggestionBox.innerHTML = `<div class="state-message">${escapeHtml(state.clubsError || 'La lista de clubes todavía se está cargando.')}</div>
+            <button type="button" class="suggestion" data-retry-clubs>Reintentar carga de clubes</button>`;
+          suggestionBox.hidden = false;
+          $('#search-hint').textContent = 'Las sugerencias se habilitan cuando se reciben clubes actuales de ESPN.';
+          suggestionBox.querySelector('[data-retry-clubs]').addEventListener('click', async (event) => {
+            event.currentTarget.disabled = true;
+            event.currentTarget.textContent = 'Reintentando…';
+            try {
+              await refreshLiveData();
+            } catch (error) {
+              state.clubsError = friendlyError(error);
+            }
+            if (input.value.trim().length >= 3) renderSuggestions(input.value);
+          });
+          return;
+        }
+
+        const matches = state.clubs
+          .filter((club) => [
+            club.displayName,
+            club.name,
+            club.shortDisplayName,
+            club.abbreviation,
+            club.location,
+            club.nickname
+          ].some((name) => normalize(name).includes(normalize(value))))
+          .slice(0, 8);
+        if (!matches.length) {
+          suggestionBox.innerHTML = '<div class="state-message">No se encontraron clubes con ese nombre en la temporada consultada.</div>';
+          suggestionBox.hidden = false;
+          suggestionBox._matches = [];
+          suggestionBox.setAttribute('role', 'status');
+          $('#search-hint').textContent = 'La búsqueda utiliza el listado actual de ESPN.';
+          return;
+        }
+        suggestionBox.setAttribute('role', 'listbox');
+        suggestionBox.innerHTML = matches.map((club, index) => `
+          <button type="button" class="suggestion" role="option" aria-selected="false" data-club-index="${index}">${escapeHtml(club.displayName)}</button>
+        `).join('');
+        suggestionBox.hidden = false;
+        $('#search-hint').textContent = `${matches.length} sugerencia${matches.length === 1 ? '' : 's'} disponible${matches.length === 1 ? '' : 's'}.`;
+        suggestionBox.querySelectorAll('[data-club-index]').forEach((button, index) => {
+          button.addEventListener('click', () => selectClub(matches[index]));
+        });
+        suggestionBox._matches = matches;
+      }
+
+      function eventStatusLabel(event) {
+        const stateValue = getEventState(event);
+        return stateValue === 'in' ? 'En juego' : isComplete(event) ? 'Finalizado' : 'Próximo';
+      }
+
+      function eventScore(event) {
+        const teams = competitors(event);
+        const home = teams.find((team) => team.homeAway === 'home') || teams[0];
+        const away = teams.find((team) => team.homeAway === 'away') || teams[1];
+        if (!home || !away) return '—';
+        if (!isComplete(event) && getEventState(event) !== 'in') return 'vs';
+        const scoreValue = (score) => typeof score === 'object'
+          ? score.displayValue ?? score.value ?? '—'
+          : score ?? '—';
+        return `${scoreValue(home.score)} - ${scoreValue(away.score)}`;
+      }
+
+      function eventId(event) {
+        return String(event.id || event.uid || '');
+      }
+
+      function renderClubMatches(club, schedule) {
+        const allEvents = [...(schedule.events || []), ...state.scoreboard];
+        const unique = new Map();
+        allEvents.forEach((event) => {
+          if (eventId(event) && teamInEvent(event, club.id)) unique.set(eventId(event), event);
+        });
+        state.matches = unique;
+        const events = [...unique.values()];
+        const results = events.filter(isComplete).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 2);
+        const now = Date.now();
+        const future = events.filter((event) =>
+          !isComplete(event) &&
+          ['pre', 'in'].includes(getEventState(event)) &&
+          new Date(event.date).getTime() >= now - 3 * 60 * 60 * 1000
+        ).sort((a, b) => new Date(a.date) - new Date(b.date));
+        const cards = [
+          ...results.map((event) => ({ event, label: 'Último resultado' })),
+          ...(future[0] ? [{ event: future[0], label: 'Próximo partido' }] : [])
+        ];
+        $('#fixtures-heading').textContent = `Partidos de ${club.displayName}`;
+        $('#fixtures-caption').textContent = `${results.length} resultado${results.length === 1 ? '' : 's'} reciente${results.length === 1 ? '' : 's'} · ${future.length ? 'próximo encuentro publicado' : 'sin próximo encuentro publicado'}`;
+        if (!cards.length) {
+          fixturesGrid.innerHTML = '<div class="state-message">La fuente no devolvió resultados recientes ni un próximo partido para este club. No se muestran datos precargados.</div>';
+          return;
+        }
+        fixturesGrid.innerHTML = cards.map(({ event, label }) => `
+          <button type="button" class="fixture" data-event-id="${escapeHtml(eventId(event))}" aria-label="Ver detalle: ${escapeHtml(event.name || 'partido')}">
+            <span class="fixture-label">${escapeHtml(label)} · ${escapeHtml(eventStatusLabel(event))}</span>
+            <span class="fixture-score">
+              <span>${escapeHtml((competitors(event).find((team) => team.homeAway === 'home') || competitors(event)[0])?.team?.displayName || 'Local')}</span>
+              <span class="score">${escapeHtml(eventScore(event))}</span>
+              <span>${escapeHtml((competitors(event).find((team) => team.homeAway === 'away') || competitors(event)[1])?.team?.displayName || 'Visitante')}</span>
+            </span>
+            <span class="fixture-time">${escapeHtml(formatDate(event.date))} · Ver estadísticas →</span>
+          </button>
+        `).join('');
+        fixturesGrid.querySelectorAll('[data-event-id]').forEach((button) => {
+          button.addEventListener('click', () => loadMatchDetail(button.dataset.eventId));
+        });
+      }
+
+      async function selectClub(club) {
+        state.selectedClub = club;
+        state.selectedMatchId = null;
+        input.value = club.displayName;
+        suggestionBox.hidden = true;
+        suggestionBox.replaceChildren();
+        suggestionBox._matches = [];
+        detail.replaceChildren();
+        fixturesGrid.innerHTML = '<div class="state-message">Consultando calendario actualizado del club…</div>';
+        $('#fixtures-heading').textContent = `Partidos de ${club.displayName}`;
+        $('#fixtures-caption').textContent = 'Cargando resultados y próximo partido…';
+        const requestVersion = ++state.requestVersion;
+        const [scheduleResult, newsResult] = await Promise.allSettled([
+          api(`/teams/${encodeURIComponent(club.id)}/schedule?season=${encodeURIComponent(state.seasonYear)}`),
+          loadNews()
+        ]);
+        if (requestVersion !== state.requestVersion) return;
+        if (scheduleResult.status === 'fulfilled') {
+          renderClubMatches(club, scheduleResult.value);
+        } else {
+          const error = scheduleResult.reason;
+          if (requestVersion !== state.requestVersion) return;
+          fixturesGrid.innerHTML = `<div class="state-message">No se pudo consultar el calendario de ${escapeHtml(club.displayName)}. ${escapeHtml(friendlyError(error))}</div>`;
+          $('#fixtures-caption').textContent = 'La consulta de calendario falló.';
+        }
+        if (newsResult.status === 'rejected') state.newsError = newsResult.reason;
+      }
+
+      function formatOdds(odds) {
+        return odds?.close?.odds ?? odds?.open?.odds ?? odds?.odds ?? 'No publicada';
+      }
+
+      function venueCoordinates(venue) {
+        const latitude = Number(venue?.coordinates?.latitude ?? venue?.latitude ?? venue?.geo?.latitude);
+        const longitude = Number(venue?.coordinates?.longitude ?? venue?.longitude ?? venue?.geo?.longitude);
+        return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+          ? { latitude, longitude }
+          : null;
+      }
+
+      async function geocodeVenue(venue) {
+        const coordinates = venueCoordinates(venue);
+        if (coordinates) return coordinates;
+        const city = venue?.address?.city || venue?.city;
+        const query = city || (venue?.fullName ? `${venue.fullName}, Argentina` : '');
+        if (!query) throw new Error('ESPN no publicó la ciudad ni coordenadas del estadio.');
+        const params = new URLSearchParams({ name: query, count: '5', language: 'es', format: 'json' });
+        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
+        if (!response.ok) throw new Error(`Geocoding meteorológico respondió ${response.status}.`);
+        const payload = await response.json();
+        const matches = payload.results || [];
+        const location = matches.find((item) => item.country_code === 'AR') || matches[0];
+        if (!location) throw new Error(`No se encontraron coordenadas para ${query}.`);
+        return { latitude: location.latitude, longitude: location.longitude, name: location.name };
+      }
+
+      function weatherDescription(code) {
+        if (code === 0) return 'Despejado';
+        if ([1, 2, 3].includes(code)) return 'Parcialmente nublado';
+        if ([45, 48].includes(code)) return 'Niebla';
+        if ([51, 53, 55, 56, 57].includes(code)) return 'Llovizna';
+        if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'Lluvia';
+        if ([71, 73, 75, 77, 85, 86].includes(code)) return 'Nieve';
+        if ([95, 96, 99].includes(code)) return 'Tormenta';
+        return 'Condiciones variables';
+      }
+
+      async function getMatchWeather(event, venue) {
+        const matchDate = new Date(event.date);
+        const timeToMatch = matchDate.getTime() - Date.now();
+        if (!Number.isFinite(matchDate.getTime())) throw new Error('El horario del partido no es válido.');
+        if (timeToMatch < -3 * 60 * 60 * 1000) throw new Error('El partido ya comenzó o finalizó; no hay una previsión previa disponible.');
+        if (timeToMatch > 15 * 24 * 60 * 60 * 1000) throw new Error('El pronóstico horario confiable está disponible hasta 16 días; todavía falta demasiado para este partido.');
+        const location = await geocodeVenue(venue);
+        const cacheKey = `${location.latitude.toFixed(3)},${location.longitude.toFixed(3)}:${event.date}`;
+        const cached = state.weather.get(cacheKey);
+        if (cached && Date.now() - cached.fetchedAt < 30 * 60 * 1000) return cached.value;
+
+        const params = new URLSearchParams({
+          latitude: String(location.latitude),
+          longitude: String(location.longitude),
+          hourly: 'temperature_2m,precipitation_probability,weather_code',
+          forecast_days: '16',
+          timezone: 'UTC'
+        });
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+        if (!response.ok) throw new Error(`Open-Meteo respondió ${response.status}.`);
+        const payload = await response.json();
+        const times = payload.hourly?.time || [];
+        if (!times.length) throw new Error('Open-Meteo no publicó el pronóstico horario para esta fecha.');
+        const target = matchDate.getTime();
+        let nearestIndex = -1;
+        let nearestDistance = Infinity;
+        times.forEach((time, index) => {
+          const timestamp = new Date(`${time}Z`).getTime();
+          const distance = Math.abs(timestamp - target);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+          }
+        });
+        if (nearestIndex < 0 || nearestDistance > 90 * 60 * 1000) {
+          throw new Error('No hay pronóstico horario cercano al inicio del partido.');
+        }
+        const temperature = payload.hourly.temperature_2m?.[nearestIndex];
+        if (!Number.isFinite(temperature)) throw new Error('La fuente no publicó la temperatura para la hora del partido.');
+        const result = {
+          temperature,
+          precipitation: payload.hourly.precipitation_probability?.[nearestIndex],
+          description: weatherDescription(payload.hourly.weather_code?.[nearestIndex]),
+          location: location.name || venue?.address?.city || venue?.city || venue?.fullName || 'Estadio',
+          time: times[nearestIndex]
+        };
+        state.weather.set(cacheKey, { value: result, fetchedAt: Date.now() });
+        return result;
+      }
+
+      async function renderMatchWeather(event, venue) {
+        const weatherCard = $('#match-weather');
+        if (!weatherCard) return;
+        weatherCard.innerHTML = '<h3>Clima esperado</h3><p class="weather-loading">Consultando pronóstico del estadio…</p>';
+        try {
+          const weather = await getMatchWeather(event, venue);
+          if (state.selectedMatchId !== eventId(event) || !$('#match-weather')) return;
+          const precipitation = Number.isFinite(weather.precipitation)
+            ? `<br>Probabilidad de precipitación: ${Math.round(weather.precipitation)}%`
+            : '';
+          weatherCard.innerHTML = `<h3>Clima esperado · ${escapeHtml(weather.location)}</h3><span class="weather-temperature">${escapeHtml(new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 }).format(weather.temperature))} °C</span><div class="weather-detail">${escapeHtml(weather.description)} · horario aproximado del partido${precipitation}<br>Previsión para ${escapeHtml(formatDate(`${weather.time}Z`, true))} · Open-Meteo</div>`;
+        } catch (error) {
+          if (state.selectedMatchId !== eventId(event) || !$('#match-weather')) return;
+          weatherCard.innerHTML = `<h3>Clima esperado</h3><p>No se pudo obtener el pronóstico: ${escapeHtml(error.message)}</p>`;
+        }
+      }
+
+      function renderOdds(summary, event) {
+        const odds = summary.odds?.length ? summary.odds : competitors(event).length ? event.competitions?.[0]?.odds || [] : [];
+        if (!odds.length) {
+          return `<p>ESPN no publica cuotas para este partido en este momento.</p>
+            <div id="odds-api-status" aria-live="polite"><p>Consultando casas adicionales…</p></div>`;
+        }
+        const rows = odds.map((item) => {
+          const provider = item.provider?.name || item.provider?.displayName || 'Casa no identificada por la fuente';
+          return `<div class="bookmaker"><strong>${escapeHtml(provider)}</strong><span>Local: ${escapeHtml(formatOdds(item.moneyline?.home))} · Empate: ${escapeHtml(formatOdds(item.moneyline?.draw))} · Visitante: ${escapeHtml(formatOdds(item.moneyline?.away))}</span></div>`;
+        }).join('');
+        return `${rows}<p style="margin-top:10px">ESPN publica ${odds.length} proveedor${odds.length === 1 ? '' : 'es'} para este evento.</p>
+          <div id="odds-api-status" aria-live="polite"><p>Consultando casas adicionales…</p></div>`;
+      }
+
+      async function loadExternalOdds(event, home, away) {
+        const status = $('#odds-api-status');
+        if (!status) return;
+        if (isComplete(event)) {
+          status.innerHTML = '<p>El comparador externo consulta cuotas para partidos próximos o en juego.</p>';
+          return;
+        }
+        const params = new URLSearchParams({
+          home: home.team?.displayName || home.team?.name || '',
+          away: away.team?.displayName || away.team?.name || '',
+          commenceTime: event.date
+        });
+        try {
+          const response = await fetch(`/api/odds?${params}`);
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || `El endpoint de cuotas respondió ${response.status}.`);
+          const providers = payload.providers || [];
+          if (!providers.length) {
+            status.innerHTML = '<p>The Odds API no devolvió casas con cuotas para este partido. Se muestran únicamente los datos publicados por ESPN.</p>';
+            return;
+          }
+          status.innerHTML = `${providers.map((provider) => `
+            <div class="bookmaker">
+              <strong>${escapeHtml(provider.name)}</strong>
+              <span>Local: ${escapeHtml(provider.home ?? 'No publicada')} · Empate: ${escapeHtml(provider.draw ?? 'No publicada')} · Visitante: ${escapeHtml(provider.away ?? 'No publicada')}</span>
+              ${provider.updatedAt ? `<span>Actualizada: ${escapeHtml(formatDate(provider.updatedAt))}</span>` : ''}
+            </div>
+          `).join('')}<p>Proveedor externo: ${escapeHtml(String(providers.length))} de hasta 10 casas disponibles · ${escapeHtml(formatDate(payload.updatedAt))}. La cobertura depende del partido y la región.</p>`;
+        } catch (error) {
+          status.innerHTML = `<p>No se pudieron consultar cuotas adicionales: ${escapeHtml(error.message)}</p>`;
+        }
+      }
+
+      function renderTeamNews(club) {
+        const articles = state.news.filter((article) => {
+          const categories = article.categories || [];
+          const hasTeamCategory = categories.some((category) =>
+            category.type === 'team' && String(category.teamId || category.team?.id) === String(club.id)
+          );
+          const headline = normalize(article.headline || '');
+          const hasClubHeadline = headline.includes(normalize(club.displayName));
+          return hasTeamCategory || hasClubHeadline;
+        }).slice(0, 3);
+        if (!articles.length) {
+          return `<p>${state.newsError
+            ? `No se pudieron consultar noticias de ${escapeHtml(club.displayName)}: ${escapeHtml(friendlyError(state.newsError))}`
+            : `ESPN no devolvió noticias recientes identificadas para ${escapeHtml(club.displayName)}.`}</p>`;
+        }
+        return articles.map((article) => {
+          const link = safeUrl(article.links?.web?.href);
+          const title = escapeHtml(article.headline || 'Noticia del club');
+          const date = escapeHtml(formatDate(article.published || article.lastModified, false, true));
+          return link
+            ? `<a class="article" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${date} · ESPN</span></a>`
+            : `<div class="article"><strong>${title}</strong><span>${date} · ESPN</span></div>`;
+        }).join('');
+      }
+
+      function renderLineups(summary, teams) {
+        const rosters = summary.rosters || [];
+        const sections = teams.map((team) => {
+          const roster = rosters.find((item) => String(item.team?.id) === String(team.id)) || {};
+          const players = roster.athletes || roster.roster || roster.players || [];
+          if (!players.length) return `<p>${escapeHtml(team.team?.displayName || 'Equipo')}: la fuente todavía no publica una formación probable.</p>`;
+          const names = players.slice(0, 20).map((player) => {
+            const athlete = player.athlete || player;
+            const position = player.position?.abbreviation || player.position?.displayName || player.position?.name || '';
+            const starter = player.starter === true ? ' · titular' : '';
+            return `<li>${escapeHtml(athlete.displayName || athlete.fullName || athlete.name || 'Jugador')}${position ? ` · ${escapeHtml(position)}` : ''}${starter}</li>`;
+          }).join('');
+          return `<strong>${escapeHtml(team.team?.displayName || 'Equipo')}</strong><ul>${names}</ul>`;
+        });
+        return sections.join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">');
+      }
+
+      function renderStatistics(summary) {
+        const labels = {
+          goalDifference: 'Diferencia de gol',
+          totalGoals: 'Goles a favor',
+          goalAssists: 'Asistencias',
+          goalsConceded: 'Goles recibidos',
+          foulsCommitted: 'Faltas',
+          yellowCards: 'Tarjetas amarillas',
+          redCards: 'Tarjetas rojas',
+          offsides: 'Fuera de juego',
+          wonCorners: 'Tiros de esquina',
+          saves: 'Atajadas',
+          possessionPct: 'Posesión',
+          totalShots: 'Remates',
+          shotsOnTarget: 'Remates al arco',
+          shotPct: 'Precisión de remate',
+          penaltyKickGoals: 'Goles de penal',
+          penaltyKickShots: 'Penales ejecutados',
+          accuratePasses: 'Pases precisos',
+          totalPasses: 'Pases totales',
+          passPct: 'Precisión de pase',
+          accurateCrosses: 'Centros precisos',
+          totalCrosses: 'Centros',
+          crossPct: 'Precisión de centro',
+          totalLongBalls: 'Pases largos',
+          accurateLongBalls: 'Pases largos precisos',
+          longballPct: 'Precisión de pase largo',
+          blockedShots: 'Remates bloqueados',
+          effectiveTackles: 'Entradas efectivas',
+          totalTackles: 'Entradas totales',
+          tacklePct: 'Éxito en entradas',
+          interceptions: 'Intercepciones',
+          effectiveClearance: 'Despejes efectivos',
+          totalClearance: 'Despejes'
+        };
+        const statValue = (stat) => {
+          const value = stat.displayValue ?? stat.value ?? '—';
+          if (!/Pct$/.test(stat.name || '') || value === '—') return value;
+          const numeric = Number(value);
+          if (!Number.isFinite(numeric)) return value;
+          const percentage = numeric >= 0 && numeric <= 1 ? numeric * 100 : numeric;
+          return `${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 }).format(percentage)}%`;
+        };
+        const teams = summary.boxscore?.teams || [];
+        if (!teams.length || teams.every((team) => !(team.statistics || []).length)) {
+          return '<p>Las estadísticas detalladas todavía no están disponibles para este partido.</p>';
+        }
+        return teams.map((team) => {
+          const values = (team.statistics || []).map((stat) =>
+            `<div class="stat-row"><span>${escapeHtml(labels[stat.name] || stat.displayName || stat.label || stat.name || 'Estadística')}</span><span>${escapeHtml(statValue(stat))}</span></div>`
+          ).join('');
+          return `<div style="margin-bottom:14px"><strong style="display:block;margin-bottom:8px;font-size:13px">${escapeHtml(team.team?.displayName || 'Equipo')}</strong><div class="stat-list">${values || '<p>Sin estadísticas publicadas.</p>'}</div></div>`;
+        }).join('');
+      }
+
+      async function loadMatchDetail(id, { scroll = true, showLoading = true } = {}) {
+        const event = state.matches.get(String(id));
+        if (!event) return;
+        state.selectedMatchId = String(id);
+        if (showLoading) {
+          detail.innerHTML = '<article class="panel detail-card"><div class="state-message">Consultando estadísticas, alineaciones, noticias y cuotas publicadas…</div></article>';
+        }
+        if (scroll) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        try {
+          const summary = await api(`/summary?event=${encodeURIComponent(id)}`);
+          const teams = competitors(event);
+          const home = teams.find((team) => team.homeAway === 'home') || teams[0];
+          const away = teams.find((team) => team.homeAway === 'away') || teams[1];
+          const venue = summary.gameInfo?.venue?.fullName || summary.gameInfo?.venue?.shortName;
+          const venueDetails = summary.gameInfo?.venue;
+          const score = eventScore(event);
+          const teamNews = home && away
+            ? `<div class="detail-grid">
+                <section class="data-card"><h3>Noticias · ${escapeHtml(home.team?.displayName || 'Local')}</h3>${renderTeamNews(state.clubs.find((club) => String(club.id) === String(home.id)) || { id: home.id, displayName: home.team?.displayName || '' })}</section>
+                <section class="data-card"><h3>Noticias · ${escapeHtml(away.team?.displayName || 'Visitante')}</h3>${renderTeamNews(state.clubs.find((club) => String(club.id) === String(away.id)) || { id: away.id, displayName: away.team?.displayName || '' })}</section>
+              </div>`
+            : '';
+          detail.innerHTML = `
+            <article class="panel detail-card">
+              <div class="detail-top">
+                <div>
+                  <span class="eyebrow">${escapeHtml(eventStage(event))} · ${escapeHtml(eventStatusLabel(event))}</span>
+                  <h2 class="detail-title">${describeEvent(event)}</h2>
+                  <div class="detail-info">${escapeHtml(formatDate(event.date))}${venue ? ` · ${escapeHtml(venue)}` : ''}<br>Fuente: ESPN · evento ${escapeHtml(id)}</div>
+                </div>
+                <div class="detail-score" aria-label="Marcador">${escapeHtml(score)}</div>
+              </div>
+              <div class="detail-grid">
+                <section class="data-card"><h3>${isComplete(event) || getEventState(event) === 'in' ? 'Estadísticas del partido' : 'Datos de temporada previos al partido'}</h3>${renderStatistics(summary)}</section>
+                <section class="data-card"><h3>Formaciones y alineaciones</h3>${renderLineups(summary, teams)}</section>
+                <section class="data-card"><h3>Cuotas publicadas</h3>${renderOdds(summary, event)}</section>
+                <section class="data-card" id="match-weather"><h3>Clima esperado</h3><p class="weather-loading">Consultando pronóstico del estadio…</p></section>
+                <section class="data-card"><h3>Últimos cinco · datos disponibles</h3>${renderRecentForm(summary)}</section>
+                ${renderProbabilityModels(summary, event, home, away)}
+              </div>
+              ${teamNews}
+              <div class="source-note"><strong>Fuentes:</strong> cuotas disponibles de ESPN y, si está configurado el backend, hasta diez casas de The Odds API. La clave debe estar guardada como <code>THE_ODDS_API_KEY</code> en Vercel; la cobertura depende de cada encuentro y puede ser menor a diez. El pronóstico horario se consulta a Open-Meteo y puede cambiar. <a href="https://the-odds-api.com/liveapi/guides/v4/" target="_blank" rel="noopener noreferrer">Documentación de The Odds API</a> · <a href="https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/summary?event=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">API de ESPN para este partido</a>.</div>
+            </article>
+          `;
+          if (home && away) loadExternalOdds(event, home, away);
+          renderMatchWeather(event, venueDetails);
+        } catch (error) {
+          detail.innerHTML = `<article class="panel detail-card"><div class="state-message">No se pudieron cargar los detalles en vivo del partido. ${escapeHtml(error.message)}</div></article>`;
+        }
+      }
+
+      function renderRecentForm(summary) {
+        const recent = summary.lastFiveGames;
+        if (!recent) return '<p>La fuente no proporcionó la forma reciente para este partido.</p>';
+        if (Array.isArray(recent) && recent.length) {
+          return recent.map((teamForm) => {
+            const teamName = teamForm.team?.displayName || 'Equipo';
+            const events = (teamForm.events || []).slice(-5);
+            if (!events.length) return `<p>${escapeHtml(teamName)}: ESPN no devolvió resultados recientes.</p>`;
+            const rows = events.map((item) => {
+              const result = item.gameResult === 'W' ? 'Victoria' : item.gameResult === 'D' ? 'Empate' : item.gameResult === 'L' ? 'Derrota' : '';
+              const venue = item.atVs === '@' ? 'Visitante' : 'Local';
+              return `<li>${escapeHtml(formatDate(item.gameDate, false))} · ${escapeHtml(venue)} vs ${escapeHtml(item.opponent?.displayName || 'Rival')} · ${escapeHtml(item.score || '—')}${result ? ` · ${escapeHtml(result)}` : ''}</li>`;
+            }).join('');
+            return `<strong>${escapeHtml(teamName)}</strong><ul>${rows}</ul>`;
+          }).join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">');
+        }
+        if (typeof recent === 'object') {
+          const entries = Object.entries(recent).filter(([, value]) => value != null);
+          if (entries.length) return `<div class="stat-list">${entries.map(([key, value]) => `<div class="stat-row"><span>${escapeHtml(key)}</span><span>${escapeHtml(typeof value === 'string' ? value : JSON.stringify(value))}</span></div>`).join('')}</div>`;
+        }
+        return '<p>La fuente no publicó resultados de forma reciente para este partido.</p>';
+      }
+
+      function teamGoalsFromForm(teamForm) {
+        const teamId = String(teamForm?.team?.id || '');
+        return (teamForm?.events || []).map((item) => {
+          let homeGoals = item.homeTeamScore == null || item.homeTeamScore === ''
+            ? NaN
+            : Number(item.homeTeamScore);
+          let awayGoals = item.awayTeamScore == null || item.awayTeamScore === ''
+            ? NaN
+            : Number(item.awayTeamScore);
+          if (!Number.isFinite(homeGoals) || !Number.isFinite(awayGoals)) {
+            const score = String(item.score || '').match(/^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/);
+            if (!score) return null;
+            homeGoals = Number(score[1]);
+            awayGoals = Number(score[2]);
+          }
+
+          let teamWasHome;
+          if (String(item.homeTeamId) === teamId) teamWasHome = true;
+          else if (String(item.awayTeamId) === teamId) teamWasHome = false;
+          else if (item.atVs === 'vs') teamWasHome = true;
+          else if (item.atVs === '@') teamWasHome = false;
+          else return null;
+
+          return {
+            scored: teamWasHome ? homeGoals : awayGoals,
+            conceded: teamWasHome ? awayGoals : homeGoals
+          };
+        }).filter((result) => result && result.scored >= 0 && result.conceded >= 0).slice(-5);
+      }
+
+      function poissonDistribution(expectedGoals, maximumGoals) {
+        const probabilities = [Math.exp(-expectedGoals)];
+        for (let goals = 1; goals <= maximumGoals; goals += 1) {
+          probabilities.push(probabilities[goals - 1] * expectedGoals / goals);
+        }
+        const total = probabilities.reduce((sum, probability) => sum + probability, 0);
+        return probabilities.map((probability) => probability / total);
+      }
+
+      function poissonSample(expectedGoals, random) {
+        if (expectedGoals <= 0) return 0;
+        const threshold = Math.exp(-expectedGoals);
+        let product = 1;
+        let goals = 0;
+        do {
+          goals += 1;
+          product *= random();
+        } while (product > threshold);
+        return goals - 1;
+      }
+
+      function renderProbabilityModels(summary, event, home, away) {
+        if (isComplete(event) || !home || !away) return '';
+        const forms = summary.lastFiveGames || [];
+        const homeForm = forms.find((form) => String(form.team?.id) === String(home.id));
+        const awayForm = forms.find((form) => String(form.team?.id) === String(away.id));
+        const homeResults = teamGoalsFromForm(homeForm);
+        const awayResults = teamGoalsFromForm(awayForm);
+        if (!homeResults.length || !awayResults.length) {
+          return '<section class="data-card"><h3>Probabilidades experimentales</h3><p>No se calcularon: ESPN no proporcionó resultados suficientes para ambos equipos.</p></section>';
+        }
+
+        const average = (results, key) => results.reduce((sum, item) => sum + item[key], 0) / results.length;
+        const expectedHomeGoals = (average(homeResults, 'scored') + average(awayResults, 'conceded')) / 2;
+        const expectedAwayGoals = (average(awayResults, 'scored') + average(homeResults, 'conceded')) / 2;
+        const maximumGoals = 14;
+        const homeProbabilities = poissonDistribution(expectedHomeGoals, maximumGoals);
+        const awayProbabilities = poissonDistribution(expectedAwayGoals, maximumGoals);
+        const poisson = { home: 0, draw: 0, away: 0, over25: 0 };
+        for (let homeGoals = 0; homeGoals <= maximumGoals; homeGoals += 1) {
+          for (let awayGoals = 0; awayGoals <= maximumGoals; awayGoals += 1) {
+            const probability = homeProbabilities[homeGoals] * awayProbabilities[awayGoals];
+            if (homeGoals > awayGoals) poisson.home += probability;
+            else if (homeGoals === awayGoals) poisson.draw += probability;
+            else poisson.away += probability;
+            if (homeGoals + awayGoals > 2) poisson.over25 += probability;
+          }
+        }
+
+        let seed = (Number.parseInt(eventId(event), 10) ^ 0x9e3779b9) >>> 0;
+        const random = () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        const sampleSizes = [5, 10, 15, 20];
+        const monteCarlo = { home: 0, draw: 0, away: 0, over25: 0 };
+        const snapshots = {};
+        for (let index = 0; index < sampleSizes[sampleSizes.length - 1]; index += 1) {
+          const homeGoals = poissonSample(expectedHomeGoals, random);
+          const awayGoals = poissonSample(expectedAwayGoals, random);
+          if (homeGoals > awayGoals) monteCarlo.home += 1;
+          else if (homeGoals === awayGoals) monteCarlo.draw += 1;
+          else monteCarlo.away += 1;
+          if (homeGoals + awayGoals > 2) monteCarlo.over25 += 1;
+          const sampleCount = index + 1;
+          if (sampleSizes.includes(sampleCount)) {
+            snapshots[sampleCount] = Object.fromEntries(
+              Object.entries(monteCarlo).map(([key, count]) => [key, count / sampleCount])
+            );
+          }
+        }
+        const percent = (value) => `${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 }).format(value * 100)}%`;
+        const outcomes = [
+          ['Gana local', 'home'],
+          ['Empate', 'draw'],
+          ['Gana visitante', 'away'],
+          ['Más de 2,5 goles', 'over25']
+        ];
+        const monteCarloAverage = Object.fromEntries(outcomes.map(([, key]) => [
+          key,
+          sampleSizes.reduce((sum, size) => sum + snapshots[size][key], 0) / sampleSizes.length
+        ]));
+        const renderAverage = (values) => outcomes.map(([label, key]) =>
+          `<div><span>${label}</span><strong>${percent(values[key])}</strong></div>`
+        ).join('');
+        const renderSnapshot = (size) => {
+          const simulated = snapshots[size];
+          return `<div class="simulation-snapshot">
+            <h4>${size} simulaciones</h4>
+            <p><strong>Poisson exacto:</strong> ${outcomes.map(([label, key]) => `${label} ${percent(poisson[key])}`).join(' · ')}</p>
+            <p><strong>Monte Carlo:</strong> ${outcomes.map(([label, key]) => `${label} ${percent(simulated[key])}`).join(' · ')}</p>
+          </div>`;
+        };
+        return `
+          <section class="data-card">
+            <h3>Probabilidades orientativas · Poisson y Monte Carlo</h3>
+            <div class="probability-summary">
+              <div class="probability-average"><h4>Poisson exacto · principal</h4>${renderAverage(poisson)}</div>
+              <div class="probability-average"><h4>Monte Carlo · promedio de 5, 10, 15 y 20</h4>${renderAverage(monteCarloAverage)}</div>
+            </div>
+            <div class="simulation-snapshots">${sampleSizes.map(renderSnapshot).join('')}</div>
+            <p class="probability-method">El cálculo Poisson es analítico y no cambia al repetirlo; se muestra como referencia para cada tamaño de muestra. Monte Carlo acumula los sorteos hasta 5, 10, 15 y 20. Goles esperados (λ): ${escapeHtml(home.team?.displayName || 'Local')} ${expectedHomeGoals.toFixed(2)} y ${escapeHtml(away.team?.displayName || 'Visitante')} ${expectedAwayGoals.toFixed(2)}. Estimación basada únicamente en goles a favor y en contra de los últimos ${homeResults.length} y ${awayResults.length} resultados publicados por ESPN; no incorpora lesiones ni alineaciones confirmadas. Con muestras tan pequeñas, Monte Carlo puede variar mucho y no es una cuota ni una recomendación de apuesta.</p>
+          </section>
+        `;
+      }
+
+      input.addEventListener('input', () => renderSuggestions(input.value));
+      input.addEventListener('keydown', (event) => {
+        const matches = suggestionBox._matches || [];
+        if (suggestionBox.hidden || !matches.length) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const direction = event.key === 'ArrowDown' ? 1 : -1;
+          state.activeSuggestion = (state.activeSuggestion + direction + matches.length) % matches.length;
+          suggestionBox.querySelectorAll('.suggestion').forEach((button, index) => {
+            button.setAttribute('aria-selected', String(index === state.activeSuggestion));
+          });
+        } else if (event.key === 'Enter' && state.activeSuggestion >= 0) {
+          event.preventDefault();
+          selectClub(matches[state.activeSuggestion]);
+        } else if (event.key === 'Escape') {
+          suggestionBox.hidden = true;
+        }
+      });
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.search-box')) suggestionBox.hidden = true;
+      });
+
+      $('#home-link').addEventListener('click', (event) => {
+        event.preventDefault();
+        input.value = '';
+        state.selectedClub = null;
+        state.selectedMatchId = null;
+        detail.replaceChildren();
+        $('#fixtures-heading').textContent = 'Partidos del club';
+        $('#fixtures-caption').textContent = 'Elegí un club para consultar el calendario.';
+        fixturesGrid.innerHTML = '<div class="state-message">Escribí tres letras y elegí un club para consultar sus resultados y próximo partido.</div>';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      $('#theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        const button = $('#theme-toggle');
+        button.textContent = isDark ? '☀' : '☾';
+        button.setAttribute('aria-pressed', String(isDark));
+        button.setAttribute('aria-label', isDark ? 'Activar modo claro' : 'Activar modo oscuro');
+      });
+
+      async function refreshLiveData() {
+        const [teamsResult, scoreboardResult] = await Promise.allSettled([
+          api('/teams?limit=100'),
+          api('/scoreboard?limit=100')
+        ]);
+        const errors = [];
+        if (teamsResult.status === 'fulfilled') {
+          state.clubs = getTeams(teamsResult.value);
+          if (state.clubs.length) {
+            state.clubsError = null;
+            $('#search-hint').textContent = `${state.clubs.length} clubes activos cargados desde la Liga Profesional ${state.seasonYear}.`;
+          } else {
+            state.clubsError = 'ESPN no devolvió clubes activos de la liga en la respuesta recibida.';
+            $('#search-hint').textContent = 'ESPN no devolvió clubes activos. Reintenta la carga desde el buscador.';
+            errors.push(`Clubes: ${state.clubsError}`);
+          }
+        } else {
+          state.clubsError = friendlyError(teamsResult.reason);
+          $('#search-hint').textContent = 'No se pudo cargar la lista actual de clubes. Revisa la conexión e intenta nuevamente.';
+          errors.push(`Clubes: ${state.clubsError}`);
+        }
+        if (scoreboardResult.status === 'fulfilled') {
+          state.scoreboard = scoreboardResult.value.events || [];
+        } else {
+          errors.push(`Agenda: ${friendlyError(scoreboardResult.reason)}`);
+        }
+        if (input.value.trim().length >= 3) renderSuggestions(input.value);
+        if (!state.selectedClub) {
+          fixturesGrid.innerHTML = state.clubs.length
+            ? '<div class="state-message">Escribí tres letras y elegí un club para consultar sus resultados y próximo partido.</div>'
+            : `<div class="state-message">Todavía no se pudieron cargar los clubes. ${escapeHtml(state.clubsError || 'Comprueba la conexión e intenta nuevamente.')}</div>`;
+        }
+        const hasUpcoming = state.scoreboard.some((event) =>
+          !isComplete(event) && new Date(event.date).getTime() >= Date.now() - 3 * 60 * 60 * 1000
+        );
+        if (!hasUpcoming || state.newsLoaded) {
+          try {
+            await loadNews();
+          } catch (error) {
+            errors.push(`Noticias: ${friendlyError(error)}`);
+          }
+        }
+        renderWeeklyStory();
+        $('#updated-at').textContent = `Actualizado ${new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date())}`;
+        if (errors.length && errors.every((message) => message.includes('No se pudo conectar con ESPN.'))) {
+          const sources = errors.map((message) => message.slice(0, message.indexOf(':'))).join(', ').toLocaleLowerCase('es');
+          $('#live-status').textContent = `Datos parciales · Sin conexión con ESPN para ${sources}. Revisa internet y vuelve a intentar.`;
+        } else {
+          $('#live-status').textContent = errors.length
+            ? `Datos parciales · ${errors.join(' ')}`
+            : `Clubes, calendario y noticias consultados en vivo · ${state.clubs.length} clubes`;
+        }
+        if (state.selectedClub) {
+          try {
+            const schedule = await api(`/teams/${encodeURIComponent(state.selectedClub.id)}/schedule?season=${encodeURIComponent(state.seasonYear)}`);
+            renderClubMatches(state.selectedClub, schedule);
+            if (state.selectedMatchId && state.matches.has(state.selectedMatchId)) {
+              await loadMatchDetail(state.selectedMatchId, { scroll: false, showLoading: false });
+            }
+          } catch (error) {
+            $('#fixtures-caption').textContent = `No se pudo actualizar el calendario: ${friendlyError(error)}`;
+          }
+        }
+      }
+
+      updateClocks();
+      window.setInterval(() => {
+        cityIndex = (cityIndex + 1) % CITIES.length;
+        updateClocks();
+      }, 5000);
+      refreshLiveData().catch((error) => {
+        state.clubsError = friendlyError(error);
+        $('#live-status').textContent = `No se pudieron cargar los datos en vivo: ${friendlyError(error)}`;
+        $('#weekly-title').textContent = 'No se pudo consultar la agenda actual';
+        $('#weekly-summary').textContent = 'Revisá la conexión e intentá nuevamente. No mostramos información de ejemplo.';
+        fixturesGrid.innerHTML = `<div class="state-message">${escapeHtml(friendlyError(error))}</div>`;
+      });
+      window.setInterval(() => {
+        refreshLiveData().catch((error) => {
+          $('#live-status').textContent = `Falló la actualización: ${friendlyError(error)}`;
+        });
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
