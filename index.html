@@ -905,7 +905,8 @@
             </div>
           `).join('')}<p>Proveedor externo: ${escapeHtml(String(providers.length))} de hasta 10 casas disponibles · ${escapeHtml(formatDate(payload.updatedAt))}. La cobertura depende del partido y la región.</p>`;
         } catch (error) {
-          status.innerHTML = `<p>No se pudieron consultar cuotas adicionales: ${escapeHtml(error.message)}</p>`;
+          console.error('External odds request failed:', error);
+          status.replaceChildren();
         }
       }
 
