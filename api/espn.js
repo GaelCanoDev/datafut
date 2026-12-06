@@ -1,4 +1,6 @@
 const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1';
+const NEWS_PATH = '/news?limit=50&region=ar&lang=es';
+const newsHandler = require('./news');
 const ALLOWED_PATHS = [
   /^\/teams\?limit=100$/,
   /^\/scoreboard\?limit=100$/,
@@ -22,6 +24,7 @@ module.exports = async function handler(req, res) {
   if (!ALLOWED_PATHS.some((pattern) => pattern.test(path))) {
     return respondError(res, 400, 'La consulta de datos de ESPN no está permitida.');
   }
+  if (path === NEWS_PATH) return newsHandler(req, res);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);

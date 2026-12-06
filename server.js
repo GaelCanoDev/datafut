@@ -3,11 +3,13 @@ const http = require('node:http');
 const path = require('node:path');
 const oddsHandler = require('./api/odds');
 const espnHandler = require('./api/espn');
+const newsHandler = require('./api/news');
 
 const port = Number(process.env.PORT) || 3000;
 const indexPath = path.join(__dirname, 'index.html');
 const apiHandlers = new Map([
   ['/api/espn', espnHandler],
+  ['/api/news', newsHandler],
   ['/api/odds', oddsHandler]
 ]);
 

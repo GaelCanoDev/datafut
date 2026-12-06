@@ -10,7 +10,7 @@
     :root {
       color-scheme: light;
       font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 110%;
+      font-size: 120%;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
       --bg: #f3f6f5;
@@ -38,31 +38,30 @@
       --shadow: 0 16px 40px rgba(0, 0, 0, .2);
     }
     * { box-sizing: border-box; }
-    html { min-width: 320px; background: var(--bg); }
+    html { min-width: 0; background: var(--bg); }
     body { display: flex; flex-direction: column; margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
     button, input { font: inherit; }
     button { color: inherit; }
     a { color: var(--green); }
     .wrap { width: 95%; margin-inline: auto; }
     .topbar { background: #07130f; color: #e9f4ed; border-bottom: 1px solid #20352a; }
-    .quote-bar { min-height: 70px; display: grid; grid-template-columns: 9px auto minmax(0, 1fr); align-items: center; gap: 0 12px; padding-block: 8px; }
+    .ticker-bar { min-height: 70px; display: grid; grid-template-columns: 9px auto minmax(0, 1fr); align-items: center; gap: 0 12px; padding-block: 8px; }
     .pulse { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #4be39a; box-shadow: 0 0 0 0 rgba(75, 227, 154, .7); animation: pulse 1.8s infinite; }
     @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(75, 227, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(75, 227, 154, 0); } }
-    .quote-label { color: #7de8b0; font-size: 10px; font-weight: 850; letter-spacing: .13em; line-height: 1.3; white-space: nowrap; }
-    .quote-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
-    .quote-link[href]:hover .quote-text { text-decoration: underline; text-decoration-color: #7de8b0; text-underline-offset: 3px; }
-    .quote-link:focus-visible { outline: 2px solid #7de8b0; outline-offset: 4px; border-radius: 3px; }
-    .quote-main { display: block; min-width: 0; animation: quote-arrive .4s ease both; }
-    .quote-mark { color: #7de8b0; font-size: 20px; font-weight: 800; }
-    .quote-text { color: #f0f7f2; font-size: clamp(14px, 1.35vw, 17px); font-weight: 650; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
-    .quote-meta { display: block; margin-top: 3px; color: #a7baad; font-size: 11px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
-    @keyframes quote-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .ticker-label { color: #7de8b0; font-size: 12px; font-weight: 850; letter-spacing: .13em; line-height: 1.3; white-space: nowrap; }
+    .ticker-link { display: block; min-width: 0; color: inherit; text-decoration: none; }
+    .ticker-link[href]:hover .ticker-title { text-decoration: underline; text-decoration-color: #7de8b0; text-underline-offset: 3px; }
+    .ticker-link:focus-visible { outline: 2px solid #7de8b0; outline-offset: 4px; border-radius: 3px; }
+    .ticker-main { display: block; min-width: 0; animation: ticker-arrive .4s ease both; }
+    .ticker-title { color: #f0f7f2; font-size: clamp(16px, 1.5vw, 19px); font-weight: 650; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+    .ticker-meta { display: block; margin-top: 3px; color: #a7baad; font-size: 15px; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+    @keyframes ticker-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); }
     .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
-    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(140deg, #0d9c68, #07583f); box-shadow: 0 8px 18px #07875b30; font-size: 22px; }
-    .brand-name { display: block; font-size: 20px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
-    .theme-btn { width: 48px; height: 48px; border: 2px solid #f6c453; border-radius: 15px; background: linear-gradient(145deg, #ffdb70, #ff9f43); color: #392300; box-shadow: 0 0 0 4px #ffbd4a25, 0 8px 20px #de7b3540; cursor: pointer; font-size: 22px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(140deg, #0d9c68, #07583f); box-shadow: 0 8px 18px #07875b30; font-size: 24px; }
+    .brand-name { display: block; font-size: 22px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
+    .theme-btn { width: 48px; height: 48px; border: 2px solid #f6c453; border-radius: 15px; background: linear-gradient(145deg, #ffdb70, #ff9f43); color: #392300; box-shadow: 0 0 0 4px #ffbd4a25, 0 8px 20px #de7b3540; cursor: pointer; font-size: 24px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease; }
     .theme-btn:hover, .theme-btn:focus-visible { transform: translateY(-2px) scale(1.05); box-shadow: 0 0 0 6px #ffbd4a35, 0 10px 24px #de7b3555; outline: 2px solid #ffbd4a; outline-offset: 3px; }
     :root.dark .theme-btn { border-color: #75d7ff; background: linear-gradient(145deg, #2859a8, #142954); color: #f4fbff; box-shadow: 0 0 0 4px #6cc9ff25, 0 8px 20px #2466bc55; }
     :root.dark .theme-btn:hover, :root.dark .theme-btn:focus-visible { outline-color: #75d7ff; box-shadow: 0 0 0 6px #6cc9ff35, 0 10px 24px #2466bc70; }
@@ -70,22 +69,22 @@
     .panel { border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); transition: transform .22s ease; }
     .panel:hover { transform: perspective(1400px) rotateX(.15deg) rotateY(-.15deg) translateY(-1px); }
     .weekly { padding: clamp(20px, 4vw, 34px); border-color: #1b4734; background: radial-gradient(ellipse at 86% 0, #12442e 0, transparent 44%), linear-gradient(120deg, #0a1a13, #10271b); color: #f0fff5; overflow: hidden; }
-    .eyebrow { color: #72dfaa; text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
-    .weekly h1 { margin: 8px 0; max-width: 850px; font-size: clamp(27px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -.04em; }
+    .eyebrow { color: #72dfaa; text-transform: uppercase; font-size: 14px; font-weight: 800; letter-spacing: .14em; }
+    .weekly h1 { margin: 8px 0; max-width: 850px; font-size: clamp(29px, 4.6vw, 46px); line-height: 1.12; letter-spacing: -.04em; }
     .weekly-summary { max-width: 780px; color: #bfd1c5; line-height: 1.6; margin: 0; }
     .weekly-events { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 20px; }
     .weekly-event { border: 1px solid #345342; border-radius: 14px; padding: 12px 14px; background: #ffffff0b; }
-    .weekly-event strong { display: block; font-size: 16px; }
-    .weekly-event span { display: block; margin-top: 5px; color: #a9c5b3; font-size: 13px; }
-    .live-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; color: #a8c0b0; font-size: 12px; }
+    .weekly-event strong { display: block; font-size: 18px; }
+    .weekly-event span { display: block; margin-top: 5px; color: #a9c5b3; font-size: 15px; }
+    .live-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 18px; color: #a8c0b0; font-size: 15px; }
     .live-meta a { color: #84e2b2; }
     .retry-live { padding: 7px 11px; border: 1px solid #6fc69a; border-radius: 10px; background: #153528; color: #d7ffe8; font: inherit; font-weight: 750; cursor: pointer; }
     .retry-live:hover, .retry-live:focus-visible { background: #20523a; outline: 2px solid #84e2b2; outline-offset: 2px; }
     .retry-live:disabled { opacity: .7; cursor: wait; }
     .search-panel { margin-top: 20px; padding: clamp(20px, 4vw, 38px); }
-    .search-heading { margin: 0; font-size: clamp(27px, 3.85vw, 38px); letter-spacing: -.04em; }
+    .search-heading { margin: 0; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.04em; }
     .intro { max-width: 750px; margin: 9px 0 22px; color: var(--muted); line-height: 1.65; }
-    .search-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 750; }
+    .search-label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 750; }
     .search-box { position: relative; max-width: 700px; }
     .search-row { display: flex; gap: 8px; }
     .search-input { width: 100%; min-width: 0; height: 54px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; outline: none; color: var(--text); background: var(--surface-soft); transition: border-color .16s, box-shadow .16s; }
@@ -95,60 +94,60 @@
     .suggestions[hidden] { display: none; }
     .suggestion { display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; }
     .suggestion:hover, .suggestion:focus-visible { outline: none; background: var(--green-soft); color: var(--green-dark); }
-    .hint { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+    .hint { margin: 9px 0 0; color: var(--muted); font-size: 15px; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 25px 0 12px; }
-    .section-heading h2 { margin: 0; font-size: 19px; }
-    .section-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .section-heading h2 { margin: 0; font-size: 21px; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 15px; }
     .fixtures { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .fixture { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); text-align: left; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
     .fixture:hover, .fixture:focus-visible { transform: perspective(800px) rotateX(1deg) rotateY(-1deg) translateY(-2px); border-color: var(--green); box-shadow: 0 12px 24px #08764a19; outline: none; }
-    .fixture-label { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
-    .fixture-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 9px; margin: 12px 0; font-size: 16px; font-weight: 750; }
+    .fixture-label { color: var(--green); font-size: 13px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .fixture-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 9px; margin: 12px 0; font-size: 18px; font-weight: 750; }
     .fixture-score span:last-child { text-align: right; }
     .score { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .fixture-time { color: var(--muted); font-size: 13px; }
-    .state-message { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .fixture-time { color: var(--muted); font-size: 16px; }
+    .state-message { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 16px; line-height: 1.6; }
     .detail { margin-top: 20px; }
     .detail:empty { display: none; }
     .detail-card { padding: clamp(18px, 4vw, 32px); }
     .detail-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-    .detail-title { margin: 7px 0; font-size: clamp(25px, 4.4vw, 38px); letter-spacing: -.04em; }
-    .detail-info { color: var(--muted); font-size: 14px; line-height: 1.7; }
-    .detail-score { align-self: center; font-size: clamp(28px, 5.5vw, 46px); font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .detail-title { margin: 7px 0; font-size: clamp(28px, 4.6vw, 42px); letter-spacing: -.04em; }
+    .detail-info { color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .detail-score { align-self: center; font-size: clamp(31px, 5.8vw, 50px); font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
     .data-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); }
-    .data-card h3 { margin: 0 0 12px; font-size: 16px; }
-    .data-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .data-card h3 { margin: 0 0 12px; font-size: 18px; }
+    .data-card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
     .stat-list { display: grid; gap: 8px; }
-    .stat-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .stat-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid var(--line); font-size: 15px; }
     .stat-row span:last-child { font-weight: 750; font-variant-numeric: tabular-nums; }
     .probability-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
-    .probability-results div { padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); font-size: 13px; }
-    .probability-results strong { display: block; margin-bottom: 4px; color: var(--green); font-size: 18px; }
+    .probability-results div { padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); font-size: 15px; }
+    .probability-results strong { display: block; margin-bottom: 4px; color: var(--green); font-size: 20px; }
     .probability-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
     .probability-average { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-    .probability-average h4 { margin: 0 0 8px; font-size: 14px; }
-    .probability-average div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
-    .probability-average strong { color: var(--green); font-size: 18px; font-variant-numeric: tabular-nums; }
+    .probability-average h4 { margin: 0 0 8px; font-size: 16px; }
+    .probability-average div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .probability-average strong { color: var(--green); font-size: 20px; font-variant-numeric: tabular-nums; }
     .simulation-snapshots { display: grid; gap: 8px; margin-top: 12px; }
     .simulation-snapshot { padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
-    .simulation-snapshot h4 { margin: 0 0 5px; font-size: 14px; }
+    .simulation-snapshot h4 { margin: 0 0 5px; font-size: 16px; }
     .simulation-snapshot p { margin: 3px 0 !important; }
     .probability-method { margin-top: 9px !important; }
     .article { display: block; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
     .article:first-of-type { border-top: 0; padding-top: 0; }
-    .article strong { display: block; color: var(--text); font-size: 13px; line-height: 1.45; }
-    .article span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .article strong { display: block; color: var(--text); font-size: 15px; line-height: 1.45; }
+    .article span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; }
     .bookmaker { padding: 10px 0; border-top: 1px solid var(--line); }
     .bookmaker:first-of-type { border-top: 0; padding-top: 0; }
-    .bookmaker strong { display: block; font-size: 13px; }
-    .bookmaker span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .bookmaker strong { display: block; font-size: 15px; }
+    .bookmaker span { display: block; margin-top: 5px; color: var(--muted); font-size: 15px; }
     .weather-loading { color: var(--muted); }
-    .weather-temperature { display: block; margin: 4px 0 8px; color: var(--green); font-size: 30px; font-weight: 850; font-variant-numeric: tabular-nums; }
-    .weather-detail { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .weather-temperature { display: block; margin: 4px 0 8px; color: var(--green); font-size: 34px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .weather-detail { color: var(--muted); font-size: 16px; line-height: 1.6; }
     .site-footer { margin-top: auto; padding: 24px 0 30px; border-top: 1px solid var(--line); background: var(--surface); }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-    .footer-copy, .footer-credit { color: var(--muted); font-size: 14px; font-weight: 550; line-height: 1.6; text-align: center; }
+    .footer-copy, .footer-credit { color: var(--muted); font-size: 16px; font-weight: 550; line-height: 1.6; text-align: center; }
     .footer-credit a { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-weight: 800; text-decoration: underline; text-decoration-color: #07875b66; text-underline-offset: 4px; }
     .footer-social { display: flex; align-items: center; gap: 10px; }
     .footer-social a { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); color: var(--text); transition: color .18s, transform .18s; }
@@ -157,42 +156,42 @@
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     @media (max-width: 680px) {
       .wrap { width: min(100% - 22px, 1120px); }
-      .quote-bar { grid-template-columns: 9px minmax(0, 1fr); align-items: start; gap: 4px 10px; padding-block: 9px; }
-      .quote-bar > .pulse { grid-column: 1; grid-row: 1; margin-top: 3px; }
-      .quote-label { grid-column: 2; grid-row: 1; }
-      .quote-link { grid-column: 2; grid-row: 2; }
-      .quote-text { font-size: 15px; }
-      .quote-meta { font-size: 12px; }
+      .ticker-bar { grid-template-columns: 9px minmax(0, 1fr); align-items: start; gap: 4px 10px; padding-block: 9px; }
+      .ticker-bar > .pulse { grid-column: 1; grid-row: 1; margin-top: 3px; }
+      .ticker-label { grid-column: 2; grid-row: 1; }
+      .ticker-link { grid-column: 2; grid-row: 2; }
+      .ticker-title { font-size: 17px; }
+      .ticker-meta { font-size: 15px; }
       .nav { min-height: 64px; }
       .brand-mark { width: 38px; height: 38px; }
-      .brand-name { font-size: clamp(16px, 4.5vw, 19px); }
+      .brand-name { font-size: clamp(18px, 4.8vw, 21px); }
       main { padding-top: 16px; }
       .weekly, .search-panel { border-radius: 18px; }
       .detail-grid { grid-template-columns: 1fr; }
-      .weekly-summary, .intro { font-size: 18px; }
-      .eyebrow { font-size: 13px; }
-      .weekly-event strong { font-size: 18px; }
-      .weekly-event span, .live-meta { font-size: 14px; }
-      .search-label { font-size: 17px; }
-      .hint { font-size: 16px; }
+      .weekly-summary, .intro { font-size: 19px; }
+      .eyebrow { font-size: 14px; }
+      .weekly-event strong { font-size: 20px; }
+      .weekly-event span, .live-meta { font-size: 16px; }
+      .search-label { font-size: 19px; }
+      .hint { font-size: 18px; }
       .section-heading { align-items: flex-start; flex-direction: column; }
-      .section-heading h2 { font-size: 21px; }
-      .section-heading p { font-size: 16px; }
-      .fixture-label { font-size: 13px; }
-      .fixture-score { font-size: 18px; }
-      .fixture-time { font-size: 16px; }
-      .state-message { font-size: 17px; }
-      .detail-info { font-size: 17px; }
-      .data-card h3 { font-size: 19px; }
-      .data-card p, .stat-row { font-size: 16px; }
+      .section-heading h2 { font-size: 23px; }
+      .section-heading p { font-size: 18px; }
+      .fixture-label { font-size: 15px; }
+      .fixture-score { font-size: 20px; }
+      .fixture-time { font-size: 18px; }
+      .state-message { font-size: 19px; }
+      .detail-info { font-size: 19px; }
+      .data-card h3 { font-size: 21px; }
+      .data-card p, .stat-row { font-size: 18px; }
       .probability-results { grid-template-columns: 1fr; }
       .probability-summary { grid-template-columns: 1fr; }
-      .probability-results div { font-size: 16px; }
-      .probability-results strong { font-size: 19px; }
-      .article strong, .bookmaker strong { font-size: 17px; }
-      .article span, .bookmaker span { font-size: 14px; }
+      .probability-results div { font-size: 18px; }
+      .probability-results strong { font-size: 21px; }
+      .article strong, .bookmaker strong { font-size: 19px; }
+      .article span, .bookmaker span { font-size: 16px; }
       .footer-inner { flex-direction: column; gap: 12px; }
-      .footer-copy, .footer-credit { font-size: 14px; }
+      .footer-copy, .footer-credit { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -201,12 +200,12 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="wrap quote-bar" aria-label="Citas verificadas del fútbol argentino de esta semana">
+    <div class="wrap ticker-bar" aria-label="Noticias recientes del fútbol argentino, incluyendo el ascenso">
       <span class="pulse" aria-hidden="true"></span>
-      <span class="quote-label">VOCES DE LA SEMANA</span>
-      <a id="weekly-quote-link" class="quote-link" target="_blank" rel="noopener noreferrer" aria-live="polite" aria-atomic="true" aria-disabled="true">
-        <span class="quote-main"><span class="quote-mark" aria-hidden="true" hidden>“</span><span id="weekly-quote-text" class="quote-text">Buscando citas verificadas de esta semana…</span><span class="quote-mark" aria-hidden="true" hidden>”</span></span>
-        <span id="weekly-quote-meta" class="quote-meta"></span>
+      <span class="ticker-label">VOCES DE LA SEMANA</span>
+      <a id="weekly-news-link" class="ticker-link" target="_blank" rel="noopener noreferrer" aria-live="polite" aria-atomic="true" aria-disabled="true">
+        <span class="ticker-main"><span id="weekly-news-title" class="ticker-title">Buscando noticias del fútbol argentino…</span></span>
+        <span id="weekly-news-meta" class="ticker-meta"></span>
       </a>
     </div>
   </div>
@@ -304,8 +303,8 @@
         newsFetchedAt: 0,
         newsError: null,
         newsRequest: null,
-        weeklyQuotes: [],
-        weeklyQuoteIndex: 0,
+        weeklyNews: [],
+        weeklyNewsIndex: 0,
         matches: new Map(),
         weather: new Map(),
         selectedClub: null,
@@ -391,18 +390,18 @@
         if (!state.newsRequest) {
           state.newsRequest = api('/news?limit=50&region=ar&lang=es')
             .then((payload) => {
-              state.news = payload.articles || payload.headlines || [];
-              state.weeklyQuotes = extractWeeklyQuotes(state.news);
-              state.weeklyQuoteIndex = 0;
+              state.news = payload.articles || [];
+              state.weeklyNews = prepareWeeklyNews(state.news);
+              state.weeklyNewsIndex = 0;
               state.newsLoaded = true;
               state.newsFetchedAt = Date.now();
               state.newsError = null;
-              renderWeeklyQuote();
+              renderWeeklyNews();
               return state.news;
             })
             .catch((error) => {
               state.newsError = error;
-              renderWeeklyQuote();
+              renderWeeklyNews();
               throw error;
             })
             .finally(() => {
@@ -425,97 +424,48 @@
         }).format(date);
       }
 
-      function quoteSpeaker(lead) {
-        const prefix = String(lead || '').trim().split(/[,:;—–]/)[0].trim();
-        if (!prefix || /^(el|la|los|las|un|una)\b/i.test(prefix)) return '';
-        const name = prefix.match(/^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü'-]*(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü'-]*){0,2}/);
-        return name ? name[0].trim() : '';
-      }
-
-      function extractWeeklyQuotes(articles) {
-        const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-        const candidates = articles
+      function prepareWeeklyNews(articles) {
+        const seen = new Set();
+        return articles
           .filter((article) => {
             const published = new Date(article.published || article.lastModified).getTime();
-            return Number.isFinite(published) && published <= Date.now() && published >= cutoff;
+            return article.headline && safeUrl(article.links?.web?.href)
+              && Number.isFinite(published) && published <= Date.now();
           })
           .sort((a, b) =>
             new Date(b.published || b.lastModified).getTime() - new Date(a.published || a.lastModified).getTime()
-          );
-        const seen = new Set();
-        const quotes = [];
-
-        candidates.forEach((article) => {
-          const headline = String(article.headline || '');
-          const description = String(article.description || '');
-          const sources = [headline, String(article.description || '')];
-          for (const sourceText of sources) {
-            const quotePattern = /["“]([^"“”]{18,220})["”]/g;
-            let match;
-            while ((match = quotePattern.exec(sourceText))) {
-              const phrase = match[1].trim();
-              if (phrase.split(/\s+/).length < 4) continue;
-
-              const speaker = quoteSpeaker(sourceText.slice(0, match.index))
-                || quoteSpeaker(headline.split(/[:—–]/)[0])
-                || quoteSpeaker(description);
-              if (!speaker) continue;
-              const headlineLead = headline.split(/["“]/)[0].trim();
-              if (/^(?:el|la|un|una)\s+(?:presidente|dirigente)\b/i.test(headlineLead)) continue;
-              if (/\b(periodista|relator|comentarista|conductor)\b/i.test(description)
-                && normalize(headline).startsWith(normalize(speaker))) continue;
-
-              const key = normalize(`${speaker} ${phrase}`);
-              if (seen.has(key)) continue;
-              const url = safeUrl(article.links?.web?.href || article.links?.api?.self?.href);
-              if (!url) continue;
-
-              seen.add(key);
-              quotes.push({
-                phrase,
-                speaker,
-                article,
-                url,
-                teams: [...new Set((article.categories || [])
-                  .filter((category) => category.type === 'team')
-                  .map((category) => category.description)
-                  .filter(Boolean))].slice(0, 2)
-              });
-              break;
-            }
-            if (quotes.length && quotes[quotes.length - 1].article === article) break;
-          }
-        });
-
-        return quotes.slice(0, 10);
+          )
+          .filter((article) => {
+            const key = normalize(article.headline);
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .slice(0, 10);
       }
 
-      function renderWeeklyQuote() {
-        const link = $('#weekly-quote-link');
-        const text = $('#weekly-quote-text');
-        const metadata = $('#weekly-quote-meta');
-        const marks = document.querySelectorAll('.quote-mark');
-        const quote = state.weeklyQuotes[state.weeklyQuoteIndex];
-        if (!quote) {
+      function renderWeeklyNews() {
+        const link = $('#weekly-news-link');
+        const text = $('#weekly-news-title');
+        const metadata = $('#weekly-news-meta');
+        const article = state.weeklyNews[state.weeklyNewsIndex];
+        if (!article) {
           link.removeAttribute('href');
           link.setAttribute('aria-disabled', 'true');
-          marks.forEach((mark) => { mark.hidden = true; });
           text.textContent = state.newsError
-            ? 'No se pudieron consultar citas de esta semana.'
-            : 'No hay citas textuales verificables recientes para mostrar.';
+            ? 'No se pudieron consultar noticias del fútbol argentino.'
+            : 'No hay noticias recientes disponibles para mostrar.';
           metadata.textContent = '';
           return;
         }
 
-        link.href = quote.url;
+        link.href = safeUrl(article.links?.web?.href);
         link.removeAttribute('aria-disabled');
-        marks.forEach((mark) => { mark.hidden = false; });
-        text.textContent = quote.phrase;
+        text.textContent = article.headline;
         metadata.textContent = [
-          quote.speaker,
-          quote.teams.join(' · '),
-          formatDate(quote.article.published || quote.article.lastModified, true, true),
-          quote.article.byline || 'ESPN'
+          article.sourceName || article.byline || 'ESPN',
+          article.leagueName,
+          formatDate(article.published || article.lastModified, true, true)
         ].filter(Boolean).join(' · ');
       }
 
@@ -596,7 +546,7 @@
           headline.textContent = article.headline || 'Última noticia de la Liga Profesional';
           summary.textContent = article.description || 'La fuente publicó una noticia reciente; abrí el enlace para consultar el contenido completo.';
           const link = safeUrl(article.links?.web?.href || article.links?.api?.self?.href);
-          cards.innerHTML = link ? `<div class="weekly-event"><strong><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(article.headline || 'Leer noticia')}</a></strong><span>${escapeHtml(formatDate(article.published || article.lastModified))} · ESPN</span></div>` : '';
+          cards.innerHTML = link ? `<div class="weekly-event"><strong><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(article.headline || 'Leer noticia')}</a></strong><span>${escapeHtml(formatDate(article.published || article.lastModified))} · ${escapeHtml(article.sourceName || 'ESPN')}</span></div>` : '';
           return;
         }
 
@@ -975,7 +925,7 @@
           const link = safeUrl(article.links?.web?.href);
           const title = escapeHtml(article.headline || 'Noticia del club');
           const date = escapeHtml(formatDate(article.published || article.lastModified, true, true));
-          const source = escapeHtml(article.byline || 'ESPN');
+          const source = escapeHtml(article.sourceName || article.byline || 'ESPN');
           return link
             ? `<a class="article" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${date} · ${source}</span></a>`
             : `<div class="article"><strong>${title}</strong><span>${date} · ${source}</span></div>`;
@@ -1054,7 +1004,7 @@
           const values = (team.statistics || []).map((stat) =>
             `<div class="stat-row"><span>${escapeHtml(labels[stat.name] || stat.displayName || stat.label || stat.name || 'Estadística')}</span><span>${escapeHtml(statValue(stat))}</span></div>`
           ).join('');
-          return `<div style="margin-bottom:14px"><strong style="display:block;margin-bottom:8px;font-size:13px">${escapeHtml(team.team?.displayName || 'Equipo')}</strong><div class="stat-list">${values || '<p>Sin estadísticas publicadas.</p>'}</div></div>`;
+          return `<div style="margin-bottom:14px"><strong style="display:block;margin-bottom:8px;font-size:15px">${escapeHtml(team.team?.displayName || 'Equipo')}</strong><div class="stat-list">${values || '<p>Sin estadísticas publicadas.</p>'}</div></div>`;
         }).join('');
       }
 
@@ -1392,11 +1342,11 @@
         }
       });
 
-      renderWeeklyQuote();
+      renderWeeklyNews();
       window.setInterval(() => {
-        if (state.weeklyQuotes.length > 1) {
-          state.weeklyQuoteIndex = (state.weeklyQuoteIndex + 1) % state.weeklyQuotes.length;
-          renderWeeklyQuote();
+        if (state.weeklyNews.length > 1) {
+          state.weeklyNewsIndex = (state.weeklyNewsIndex + 1) % state.weeklyNews.length;
+          renderWeeklyNews();
         }
       }, 6000);
       refreshLiveData().catch((error) => {
